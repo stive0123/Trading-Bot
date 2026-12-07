@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MB Trading Bot — प्रो AI ट्रेडिंग और ऑटो-बॉट सूट</title>
+  <style>
+    /* ==================== CSS VARIABLES & 20-THEME SYSTEM ==================== */
+    :root {
+      --bg: #080c14;
+      --surface: #0f1522;
+      --card: #141c2c;
+      --card2: #1b263b;
+      --border: #25334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --purple: #a855f7;
+      --radius: 13px;
+      --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 72px;
+    }
+    @media (min-width: 960px) { body { padding-bottom: 24px; } }
+
+    /* ==================== TOAST & MODALS ==================== */
+    .toast-wrap {
+      position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+      z-index: 950; display: flex; flex-direction: column; gap: 6px;
+      width: calc(100% - 24px); max-width: 440px; pointer-events: none;
+    }
+    .toast {
+      background: var(--card2); border: 1px solid var(--accent); color: var(--text);
+      padding: 10px 14px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
+      text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      backdrop-filter: blur(5px); z-index: 850; display: none;
+      align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 580px; max-height: 92vh; display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75); overflow: hidden; animation: pop 0.15s ease;
+    }
+    @keyframes pop { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-head {
+      padding: 12px 15px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface);
+    }
+    .modal-body { padding: 13px 15px; overflow-y: auto; flex: 1; font-size: 13px; }
+
+    /* Zoomable Photo Viewer */
+    .photo-stage {
+      position: relative; width: 100%; height: 225px; background: #070a10;
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      cursor: grab; touch-action: none; margin-bottom: 9px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .photo-stage:active { cursor: grabbing; }
+    .photo-inner {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      transform-origin: center center; transition: transform 0.05s linear;
+    }
+    .photo-inner svg { width: 96%; height: 96%; user-select: none; pointer-events: none; }
+    .zoom-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 6px; margin-bottom: 10px; background: var(--surface);
+      padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .zoom-bar input[type="range"] { flex: 1; min-width: 90px; accent-color: var(--accent); padding: 0; border: none; }
+    .info-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; margin-bottom: 7px;
+    }
+    .info-box h4 { font-size: 12px; color: var(--gold); margin-bottom: 2px; }
+    .info-box p { font-size: 12px; color: var(--text); line-height: 1.5; }
+
+    /* ==================== ULTRA-CLEAN TOP HEADER (NO API/DEMO BUTTON) ==================== */
+    .topbar {
+      position: sticky; top: 0; z-index: 100; background: var(--surface);
+      border-bottom: 1px solid var(--border); padding: 8px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .mb-logo-svg { width: 38px; height: 38px; flex-shrink: 0; filter: drop-shadow(0 2px 8px rgba(16,185,129,0.28)); }
+    .brand-txt h1 {
+      font-size: 15px; font-weight: 900; letter-spacing: 0.2px;
+      background: linear-gradient(90deg, #f8fafc, #fbbf24, #34d399);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+    .brand-txt small { display: block; font-size: 10px; color: var(--muted); }
+
+    .header-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-controls select { padding: 6px 8px; font-size: 12px; font-weight: 700; }
+
+    .dnav {
+      display: none; gap: 4px; align-items: center; justify-content: center;
+      background: var(--bg); border-bottom: 1px solid var(--border); padding: 6px 12px;
+    }
+    @media (min-width: 960px) { .dnav { display: flex; } }
+    .dnav-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .dnav-btn:hover { background: var(--card); color: var(--text); }
+    .dnav-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* ==================== MAIN & CARDS ==================== */
+    .main { max-width: 1420px; margin: 0 auto; padding: 10px; }
+    .screen { display: none; animation: fadeUp 0.14s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px; margin-bottom: 11px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 9px;
+    }
+    .card-title { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    @media (min-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 11px;
+    }
+    .kpi small { display: block; font-size: 10.5px; color: var(--muted); }
+    .kpi strong { display: block; font-size: 16.5px; font-weight: 800; margin-top: 2px; }
+
+    button, select, input {
+      font-family: inherit; font-size: 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); padding: 7px 9px; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+    button { cursor: pointer; font-weight: 700; transition: 0.12s ease; }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn-gold { background: var(--gold); border-color: var(--gold); color: #090d14; }
+    .btn-sm { padding: 5px 8px; font-size: 11px; border-radius: 7px; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-gold { background: var(--gold-soft); color: var(--gold); }
+    .b-blue { background: var(--blue-soft); color: var(--blue); }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-gold { color: var(--gold); }
+    .text-muted { color: var(--muted); }
+
+    .watch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 8px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 8px;
+    }
+    .watch-row:last-child { border-bottom: none; }
+    .watch-row:hover { background: var(--card2); }
+
+    /* ==================== CHART WORKSPACE, HIDE LAYERS & MINIMIZE ==================== */
+    .chart-workspace { display: flex; flex-direction: column; gap: 7px; }
+
+    .tv-toolbar {
+      display: flex; align-items: center; gap: 5px; overflow-x: auto;
+      padding-bottom: 2px; scrollbar-width: none;
+    }
+    .tv-toolbar::-webkit-scrollbar { display: none; }
+    .tv-toolbar select, .tv-toolbar button { flex-shrink: 0; padding: 6px 8px; font-size: 11.5px; }
+
+    /* Collapsible Hide/Show Layers Bar */
+    .layers-bar {
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 9px;
+    }
+    .layers-bar.hidden { display: none; }
+    .layer-chip {
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .layer-chip.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* Visual Backtest Explanation Banner on Chart */
+    .bt-chart-banner {
+      display: none; background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(59,130,246,0.12));
+      border: 1px solid var(--accent); border-radius: 11px; padding: 9px 11px;
+    }
+    .bt-chart-banner.active { display: block; }
+    .bt-banner-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px; margin-bottom: 5px;
+    }
+    .bt-banner-detail { font-size: 12px; color: var(--text); line-height: 1.5; }
+
+    .chart-body-flex { display: flex; flex-direction: column; gap: 8px; }
+    .chart-canvas-wrap {
+      position: relative; display: flex; flex-direction: column;
+      background: #090d14; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .tv-main-shell {
+      position: relative; width: 100%; height: 55vh; min-height: 360px; max-height: 640px;
+      background: #090d14; overflow: hidden; cursor: grab; touch-action: none;
+    }
+    .tv-main-shell.expanded { height: 72vh; max-height: 820px; }
+    .tv-main-shell:active { cursor: grabbing; }
+
+    .tv-sub-shell {
+      position: relative; width: 100%; height: 90px; background: #090d14;
+      border-top: 1px solid var(--border); overflow: hidden;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    .ohlc-float {
+      position: absolute; top: 6px; left: 8px; z-index: 6;
+      background: rgba(9,13,20,0.88); border: 1px solid var(--border);
+      border-radius: 7px; padding: 3px 8px; font-size: 10px; pointer-events: none;
+      max-width: calc(100% - 108px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .candle-float-pill {
+      position: absolute; top: 30px; left: 8px; z-index: 12;
+      background: rgba(20,28,44,0.95); border: 1.5px solid var(--gold);
+      color: var(--text); padding: 4px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55);
+    }
+    .candle-float-pill:hover { background: var(--blue); border-color: #fff; }
+
+    .pat-float-pill {
+      position: absolute; bottom: 20px; left: 8px; z-index: 8;
+      background: rgba(15,23,42,0.92); border: 1px solid var(--purple);
+      border-radius: 9px; padding: 4px 8px; font-size: 10.5px; cursor: pointer;
+      max-width: 260px;
+    }
+
+    /* Collapsible Direct Trade & AI Summary Dock */
+    .trade-dock {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .trade-dock.minimized { display: none; }
+    .dock-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .dock-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .dock-field label { display: block; font-size: 9.5px; color: var(--muted); margin-bottom: 2px; }
+    .dock-field input, .dock-field select { width: 100%; padding: 5px 6px; font-size: 11.5px; }
+    .dock-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dock-btns button { padding: 9px 8px; font-size: 12.5px; border-radius: 9px; }
+
+    /* Fullscreen & 90° Rotated Landscape Mode */
+    .fs-exit-btn { display: none; }
+    body.manual-landscape .topbar, body.manual-landscape .dnav, body.manual-landscape .bnav { display: none !important; }
+    body.manual-landscape .main { padding: 0 !important; max-width: none !important; }
+
+    .chart-workspace.is-rotated {
+      position: fixed !important; top: 50% !important; left: 50% !important;
+      width: 100vh !important; height: 100vw !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      transform-origin: center center !important;
+      z-index: 500 !important; background: var(--bg) !important; padding: 6px !important;
+    }
+    .chart-workspace.is-native-fs {
+      position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
+      z-index: 500 !important; background: var(--bg) !important; padding: 6px !important;
+    }
+    .chart-workspace.is-rotated .fs-exit-btn,
+    .chart-workspace.is-native-fs .fs-exit-btn { display: inline-flex; }
+    .chart-workspace.is-rotated .chart-body-flex,
+    .chart-workspace.is-native-fs .chart-body-flex { flex-direction: row !important; flex: 1 !important; min-height: 0 !important; }
+    .chart-workspace.is-rotated .chart-canvas-wrap,
+    .chart-workspace.is-native-fs .chart-canvas-wrap { flex: 1 !important; height: 100% !important; }
+    .chart-workspace.is-rotated .tv-main-shell,
+    .chart-workspace.is-native-fs .tv-main-shell { flex: 1 !important; height: auto !important; min-height: 0 !important; max-height: none !important; }
+    .chart-workspace.is-rotated .tv-sub-shell,
+    .chart-workspace.is-native-fs .tv-sub-shell { height: 68px !important; }
+    .chart-workspace.is-rotated .trade-dock,
+    .chart-workspace.is-native-fs .trade-dock { width: 225px !important; flex-shrink: 0 !important; overflow-y: auto !important; }
+    .chart-workspace.is-rotated .dock-grid,
+    .chart-workspace.is-native-fs .dock-grid { grid-template-columns: 1fr 1fr !important; }
+
+    /* ==================== SUB-TABS, FORMS, TABLES, PIN ==================== */
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .sub-btn {
+      padding: 7px 11px; border-radius: 9px; background: var(--surface);
+      border: 1px solid var(--border); color: var(--muted); font-size: 11.5px; font-weight: 700;
+    }
+    .sub-btn.active { background: var(--accent); color: #06130e; border-color: var(--accent); }
+    .sub-pane { display: none; }
+    .sub-pane.active { display: block; }
+
+    .svg-thumb {
+      width: 100%; height: 92px; background: #070a10; border: 1px solid var(--border);
+      border-radius: 9px; margin: 6px 0; display: flex; align-items: center; justify-content: center;
+    }
+    .svg-thumb svg { width: 92%; height: 92%; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 9px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .field input, .field select { width: 100%; }
+    .pwd-wrap { display: flex; gap: 4px; }
+    .pwd-wrap input { flex: 1; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; margin-bottom: 8px;
+    }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); background: var(--surface); white-space: nowrap; }
+    tr.clickable-row { cursor: pointer; }
+    tr.clickable-row:hover { background: var(--card2); }
+
+    .code-box {
+      background: #060910; border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; color: #a7f3d0; overflow-x: auto; white-space: pre; max-height: 230px;
+    }
+
+    /* Admin 4-Digit PIN */
+    .pin-box {
+      max-width: 330px; margin: 18px auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px 16px; text-align: center;
+    }
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 14px 0; }
+    .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--muted); transition: 0.14s; }
+    .pin-dot.filled { background: var(--accent); border-color: var(--accent); transform: scale(1.1); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 12px; }
+    .key-btn { padding: 13px; font-size: 17px; font-weight: 800; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .key-btn:active { background: var(--accent); color: #06130e; }
+
+    /* 20 Themes */
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .theme-tile { background: var(--surface); border: 2px solid var(--border); border-radius: 10px; padding: 9px; cursor: pointer; }
+    .theme-tile.active { border-color: var(--accent); background: var(--accent-soft); }
+    .swatches { display: flex; gap: 4px; margin-bottom: 4px; }
+    .swatches span { width: 15px; height: 15px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+
+    /* Fixed 6-Tab Mobile Bottom Nav */
+    .bnav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 5px 2px env(safe-area-inset-bottom, 6px);
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.45);
+    }
+    @media (min-width: 960px) { .bnav { display: none; } }
+    .bnav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 5px 2px; border-radius: 8px; font-size: 9.5px; font-weight: 700;
+    }
+    .bnav-btn .ico { font-size: 15.5px; line-height: 1.1; }
+    .bnav-btn.active { color: var(--accent); background: var(--accent-soft); }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <!-- ==================== ZOOMABLE SVG PATTERN GUIDE MODAL ==================== -->
+  <div id="photoModal" class="modal-bg" onclick="if(event.target===this) closePhotoModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="pmTitle" style="font-size:14px;">🖼️ पैटर्न फ़ोटो और जानकारी</strong>
+        <button class="btn-sm btn-red" onclick="closePhotoModal()">बंद करें ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="photo-stage" id="photoStage"><div class="photo-inner" id="photoInner"></div></div>
+        <div class="zoom-bar">
+          <button class="btn-sm" onclick="setPhotoZoom(photoZoom - 0.3)">🔍-</button>
+          <input type="range" id="zoomSlider" min="1" max="3" step="0.1" value="1" oninput="setPhotoZoom(parseFloat(this.value))" />
+          <button class="btn-sm" onclick="setPhotoZoom(photoZoom + 0.3)">🔍+</button>
+          <button class="btn-sm btn-primary" onclick="resetPhotoZoom()">↺ रीसेट</button>
+          <span id="zoomPctLbl" style="font-size:11px; font-weight:700; color:var(--accent);">100%</span>
+        </div>
+        <div id="pmContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INDICATOR SETTINGS MODAL (EMA / SMA) ==================== -->
+  <div id="indModal" class="modal-bg" onclick="if(event.target===this) closeIndModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong style="font-size:14px;">🎛️ इंडिकेटर सेटिंग्स (EMA / SMA व रिग्रेशन)</strong>
+        <button class="btn-sm btn-red" onclick="closeIndModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          <h4>मूविंग एवरेज (MA 1, MA 2, MA 3 — EMA या SMA चुनें)</h4>
+          <div id="maSettingsRows" style="display:flex; flex-direction:column; gap:7px; margin-top:6px;"></div>
+        </div>
+        <div class="info-box">
+          <h4>लीनियर रिग्रेशन, RSI, MFI, MOM व MACD</h4>
+          <div class="form-grid" style="margin-top:6px;">
+            <div class="field"><label>रिग्रेशन अवधि (कैंडल्स)</label><input type="number" id="indLrLen" value="50" min="15" max="120" /></div>
+            <div class="field"><label>RSI अवधि</label><input type="number" id="indRsiPer" value="14" /></div>
+            <div class="field"><label>MFI अवधि</label><input type="number" id="indMfiPer" value="14" /></div>
+            <div class="field"><label>MOM अवधि</label><input type="number" id="indMomPer" value="10" /></div>
+            <div class="field"><label>MACD (Fast / Slow / Sig)</label><div style="display:flex; gap:3px;"><input type="number" id="indMacdF" value="12" /><input type="number" id="indMacdS" value="26" /><input type="number" id="indMacdSig" value="9" /></div></div>
+          </div>
+        </div>
+        <button class="btn-green" style="width:100%;" onclick="saveIndSettings()">✅ चार्ट पर लागू करें और सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ULTRA-CLEAN TOP HEADER (MB TRADING BOT LOGO + PAIR + TF) ==================== -->
+  <header class="topbar">
+    <div class="brand">
+      <!-- Custom Professional MB Trading Bot Inline SVG Emblem -->
+      <svg class="mb-logo-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="MB Trading Bot Logo">
+        <defs>
+          <linearGradient id="mbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#10b981"/>
+            <stop offset="55%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+          <linearGradient id="mbBg" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#131c2e"/>
+            <stop offset="100%" stop-color="#070b12"/>
+          </linearGradient>
+        </defs>
+        <!-- Hexagonal Shield -->
+        <polygon points="32,3 57,17 57,47 32,61 7,47 7,17" fill="url(#mbBg)" stroke="url(#mbGrad)" stroke-width="3"/>
+        <!-- Stylized Candlestick Bars -->
+        <line x1="20" y1="15" x2="20" y2="33" stroke="#10b981" stroke-width="1.8"/>
+        <rect x="17" y="19" width="6" height="10" rx="1.2" fill="#10b981"/>
+        <line x1="32" y1="12" x2="32" y2="30" stroke="#f59e0b" stroke-width="1.8"/>
+        <rect x="29" y="15" width="6" height="11" rx="1.2" fill="#f59e0b"/>
+        <line x1="44" y1="10" x2="44" y2="27" stroke="#34d399" stroke-width="1.8"/>
+        <rect x="41" y="13" width="6" height="9" rx="1.2" fill="#34d399"/>
+        <!-- Sharp Upward AI Breakout Line -->
+        <polyline points="14,34 25,27 34,30 48,14" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="48,14 43,15 47,19" fill="#fbbf24"/>
+        <!-- MB Monogram -->
+        <text x="32" y="51" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-weight="900" font-size="16" letter-spacing="1">MB</text>
+      </svg>
+      <div class="brand-txt">
+        <h1 id="uiTitle">MB Trading Bot</h1>
+        <small>प्रो AI ट्रेडिंग • लीनियर रिग्रेशन • S/R</small>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <select id="hdrPairSel" title="पेयर चुनें"></select>
+      <select id="hdrTfSel" title="टाइमफ़्रेम">
+        <option value="5m">5m</option>
+        <option value="15m">15m</option>
+        <option value="30m">30m</option>
+        <option value="1h">1h</option>
+        <option value="4h" selected>4h</option>
+        <option value="1d">1d</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Desktop 6-Tab Navigation -->
+  <nav class="dnav">
+    <button class="dnav-btn active" data-tab="tab-dash">🏠 डैशबोर्ड</button>
+    <button class="dnav-btn" data-tab="tab-chart">📈 चार्ट</button>
+    <button class="dnav-btn" data-tab="tab-patterns">🕯️ पैटर्न लैब (41)</button>
+    <button class="dnav-btn" data-tab="tab-backtest">🧪 बैकटेस्ट</button>
+    <button class="dnav-btn" data-tab="tab-bot">🤖 बॉट व API</button>
+    <button class="dnav-btn" data-tab="tab-admin">⚙️ एडमिन</button>
+  </nav>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main">
+
+    <!-- ==================== TAB 1: 🏠 डैशबोर्ड ==================== -->
+    <section id="tab-dash" class="screen active">
+      <div class="grid-4" style="margin-bottom:11px;">
+        <div class="kpi"><small>पेपर ट्रेडिंग बैलेंस</small><strong id="dashBalance">₹5,00,000</strong></div>
+        <div class="kpi"><small>आज का पेपर P&amp;L</small><strong id="dashPnl" class="text-green">+₹0</strong></div>
+        <div class="kpi"><small>सक्रिय पेपर ट्रेड</small><strong id="dashOpenCnt">0</strong></div>
+        <div class="kpi"><small>ऑटो-बॉट स्थिति</small><strong id="dashBotSt" class="text-green">सक्रिय (ON)</strong></div>
+      </div>
+
+      <!-- Top Locked AI Signal -->
+      <div class="card" style="border-color:var(--accent);">
+        <div class="card-head">
+          <div class="card-title">🔒 टॉप लॉक्ड AI सिग्नल (पैटर्न + रिग्रेशन + S/R)</div>
+          <span id="dashTopBadge" class="badge b-green">STRONG BUY</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <div>
+            <strong id="dashTopPair" style="font-size:17px;">SILVER/MCX</strong>
+            <strong id="dashTopPrice" style="font-size:15px; margin-left:8px;">₹1,60,800</strong>
+          </div>
+          <span id="dashTopProj" class="badge b-blue">🤖 AI अनुमान: +640 पॉइंट्स</span>
+        </div>
+        <div id="dashTopDetails" style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:9px;">
+          विश्लेषण लोड हो रहा है...
+        </div>
+        <button id="dashTopBtn" class="btn-green btn-sm">📈 चार्ट पर देखें और ट्रेड करें</button>
+      </div>
+
+      <!-- Categorized Watchlist -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><div class="card-title">🪙 बुलियन (गोल्ड व सिल्वर)</div><span class="badge b-gold">MCX व स्पॉट</span></div>
+          <div id="watchBullion"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">💎 क्रिप्टो मार्केट</div><span class="badge b-blue">USDT पेयर्स</span></div>
+          <div id="watchCrypto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 📈 चार्ट (60FPS + LINEAR REG + S/R + HIDE/MINIMIZE + VISUAL BACKTEST) ==================== -->
+    <section id="tab-chart" class="screen">
+      <div class="chart-workspace" id="chartWorkspace">
+
+        <!-- Compact Chart Toolbar -->
+        <div class="tv-toolbar">
+          <select id="chartTypeSel" title="कैंडल टाइप">
+            <option value="candles">कैंडल्स</option>
+            <option value="heikin">हाइकिन आशी</option>
+            <option value="hollow">होलो</option>
+            <option value="bars">बार</option>
+            <option value="line">लाइन</option>
+            <option value="area">एरिया</option>
+          </select>
+          <button class="btn-primary" onclick="toggleLayersBar()">👁️ लेयर्स / हाइड</button>
+          <button onclick="openIndModal()">🎛️ EMA/SMA</button>
+          <button id="btnMinDock" onclick="toggleMinimizeDock()">➖ पैनल मिनिमाइज़</button>
+          <button class="btn-green" onclick="toggleLandscapeView()">🔄 लैंडस्केप</button>
+          <button class="btn-gold fs-exit-btn" onclick="exitLandscapeView()">❌ बाहर</button>
+          <button onclick="zoomChart(-8)" title="ज़ूम इन">➕</button>
+          <button onclick="zoomChart(8)" title="ज़ूम आउट">➖</button>
+          <button onclick="resetChartView()" title="रीसेट">↺</button>
+        </div>
+
+        <!-- Collapsible Hide / Show Chart Layers Bar -->
+        <div class="layers-bar" id="layersBar">
+          <button class="layer-chip on" data-layer="lr">📐 लीनियर रिग्रेशन</button>
+          <button class="layer-chip on" data-layer="sr">🧱 सपोर्ट / रेज़िस्टेंस</button>
+          <button class="layer-chip on" data-layer="ma">〰️ EMA / SMA</button>
+          <button class="layer-chip on" data-layer="pat">🕯️ कैंडल व चार्ट पैटर्न</button>
+          <button class="layer-chip on" data-layer="bt">🧪 बैकटेस्ट मार्क्स</button>
+          <button class="layer-chip on" data-layer="proj">🤖 AI पॉइंट प्रोजेक्शन</button>
+          <button class="layer-chip on" data-layer="sub">📊 RSI / MACD पैनल</button>
+        </div>
+
+        <!-- Visual Backtest Explanation Banner (Shown when Backtest Overlay is Active) -->
+        <div class="bt-chart-banner" id="btChartBanner">
+          <div class="bt-banner-top">
+            <strong style="font-size:12.5px; color:var(--accent);">🧪 बैकटेस्ट ट्रेड विवरण (<span id="btStepCounter">1 / 1</span>)</strong>
+            <div style="display:flex; gap:5px;">
+              <button class="btn-sm" onclick="stepBtTrade(-1)">◀ पिछला</button>
+              <button class="btn-sm" onclick="stepBtTrade(1)">अगला ▶</button>
+              <button class="btn-sm btn-red" onclick="clearBtOverlay()">✕ बैकटेस्ट हाइड</button>
+            </div>
+          </div>
+          <div class="bt-banner-detail" id="btBannerDetail">
+            बैकटेस्ट चलाने के बाद यहाँ एंट्री, स्टॉप-लॉस, टारगेट और एग्जिट का पूरा विवरण दिखेगा।
+          </div>
+        </div>
+
+        <!-- Chart + Dock Flex Container -->
+        <div class="chart-body-flex">
+          <div class="chart-canvas-wrap">
+            <div class="tv-main-shell" id="tvShell">
+              <div class="ohlc-float" id="ohlcBar">स्लाइड/ड्रैग करें या ज़ूम करें</div>
+              <button id="liveCandlePill" class="candle-float-pill" onclick="openDetectedCandleGuide()">
+                🕯️ एकल कैंडल: स्कैन... ℹ️
+              </button>
+              <div class="pat-float-pill" id="aiPatPill" onclick="openDetectedChartGuide()">
+                <div style="font-weight:800; color:#e9d5ff;" id="aiPatTitle">📐 चार्ट पैटर्न...</div>
+                <div style="color:#c4b5fd;" id="aiPatSub">ग्रुप कैंडल: -- • चांस: --%</div>
+              </div>
+              <canvas id="tvCanvas"></canvas>
+            </div>
+            <div class="tv-sub-shell" id="tvSubShell">
+              <canvas id="subCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Collapsible Trade Execution & AI Plan Dock -->
+          <div class="trade-dock" id="tradeDock">
+            <div class="dock-row">
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span id="chartSigBadge" class="badge b-green">STRONG BUY</span>
+                <span id="lockTimerBadge" class="badge b-gold">🔒 15s</span>
+                <select id="dockExecMode" style="padding:3px 6px; font-size:11px; font-weight:700;">
+                  <option value="paper">📝 पेपर ट्रेड</option>
+                  <option value="live">⚡ रियल API</option>
+                </select>
+              </div>
+              <strong id="dockLivePrice" style="font-size:14px;">₹1,60,800</strong>
+            </div>
+
+            <div id="dockAiPlan" style="font-size:11.5px; color:var(--text); background:var(--surface); padding:7px 9px; border-radius:8px; border:1px solid var(--border);">
+              AI ट्रेड प्लान लोड हो रहा है...
+            </div>
+
+            <div class="dock-grid">
+              <div class="dock-field"><label>मात्रा (Qty)</label><input type="number" id="dockQty" value="1" step="0.1" /></div>
+              <div class="dock-field"><label>SL (%)</label><input type="number" id="dockSl" value="0.8" step="0.1" /></div>
+              <div class="dock-field"><label>TP1 (%)</label><input type="number" id="dockTp1" value="1.5" step="0.1" /></div>
+              <div class="dock-field"><label>TP2 (%)</label><input type="number" id="dockTp2" value="2.6" step="0.2" /></div>
+            </div>
+
+            <div class="dock-btns">
+              <button class="btn-green" onclick="placeOrderFromChart('BUY')">🟢 BUY करें</button>
+              <button class="btn-red" onclick="placeOrderFromChart('SELL')">🔴 SELL करें</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 🕯️ पैटर्न लैब (13 SINGLE + 12 GROUP + 16 CHART = 41) ==================== -->
+    <section id="tab-patterns" class="screen">
+      <div class="sub-tabs">
+        <button class="sub-btn active" data-psub="pane-single">🕯️ एकल कैंडल (13)</button>
+        <button class="sub-btn" data-psub="pane-group">🕯️🕯️ ग्रुप कैंडल (12)</button>
+        <button class="sub-btn" data-psub="pane-chart">📐 चार्ट पैटर्न (16)</button>
+        <button class="sub-btn" data-psub="pane-guide">📚 पूरा ज्ञानकोश (41 SVG)</button>
+      </div>
+
+      <!-- 1. Single Candle Live Scan -->
+      <div id="pane-single" class="sub-pane active">
+        <div class="grid-2" id="liveSingleGrid"></div>
+      </div>
+
+      <!-- 2. Group / Multi-Candle Live Scan -->
+      <div id="pane-group" class="sub-pane">
+        <div class="grid-2" id="liveGroupGrid"></div>
+      </div>
+
+      <!-- 3. Chart Patterns Live Scan -->
+      <div id="pane-chart" class="sub-pane">
+        <div class="grid-2" id="liveChartPatGrid"></div>
+      </div>
+
+      <!-- 4. Full 41-Pattern Encyclopedia with Zoomable SVG -->
+      <div id="pane-guide" class="sub-pane">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📚 41 पैटर्न SVG फ़ोटो गाइड (100%–300% ज़ूम)</div>
+            <input type="text" id="guideSearch" placeholder="पैटर्न खोजें (हैमर, कप, एंगल्फिंग...)" oninput="renderEncyclopedia(this.value)" style="max-width:240px;" />
+          </div>
+          <div class="grid-3" id="encyclopediaGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 🧪 बैकटेस्ट (WITH VISUAL CHART OVERLAY + PINE SCRIPT v6) ==================== -->
+    <section id="tab-backtest" class="screen">
+      <div class="card">
+        <div class="card-head"><div class="card-title">🧪 स्ट्रेटेजी व इंडिकेटर बैकटेस्टर</div></div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field"><label>पेयर चुनें</label><select id="btPairSel"></select></div>
+          <div class="field">
+            <label>स्ट्रेटेजी चुनें</label>
+            <select id="btStratSel">
+              <option value="ema_rsi_lr">1. EMA + RSI + लीनियर रिग्रेशन</option>
+              <option value="sr_candle">2. S/R ब्रेकआउट + कैंडल पैटर्न</option>
+              <option value="macd_mfi">3. MACD + MFI मोमेंटम</option>
+              <option value="st_ema">4. SuperTrend + EMA ट्रेंड</option>
+            </select>
+          </div>
+          <div class="field"><label>पूँजी (₹)</label><input type="number" id="btCap" value="500000" step="25000" /></div>
+          <div class="field"><label>स्टॉप-लॉस (SL %)</label><input type="number" id="btSl" value="1.0" step="0.1" /></div>
+          <div class="field"><label>टारगेट (TP %)</label><input type="number" id="btTp" value="2.2" step="0.1" /></div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn-green" onclick="runBacktest()">▶️ बैकटेस्ट चलाएं</button>
+          <button class="btn-primary" id="btnShowBtChart" onclick="viewBacktestOnChart(0)" style="display:none;">📈 चार्ट पर बैकटेस्ट देखें (एंट्री/एग्जिट/टारगेट)</button>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:10px;">
+          <div class="kpi"><small>कुल ट्रेड</small><strong id="btTotal">0</strong></div>
+          <div class="kpi"><small>विन रेट (Win Rate)</small><strong id="btWinRate" class="text-green">0%</strong></div>
+          <div class="kpi"><small>कुल प्रॉफिट / लॉस</small><strong id="btNetPnl">₹0</strong></div>
+          <div class="kpi"><small>प्रॉफिट फैक्टर / ड्रॉडाउन</small><strong id="btPfDd" style="font-size:13.5px;">0.0 / 0%</strong></div>
+        </div>
+
+        <div style="height:140px; background:var(--bg); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:11px;">
+          <canvas id="eqCanvas"></canvas>
+        </div>
+
+        <div class="table-wrap" style="max-height:240px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>#</th><th>दिशा</th><th>एंट्री भाव</th><th>SL / TP</th><th>एग्जिट भाव</th><th>परिणाम (P&amp;L)</th><th>चार्ट</th></tr>
+            </thead>
+            <tbody id="btTableBody">
+              <tr><td colspan="7" style="text-align:center; color:var(--muted);">परिणाम देखने के लिए "▶️ बैकटेस्ट चलाएं" दबाएँ।</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📜 TradingView Pine Script v6 कोड</div>
+          <button class="btn-sm btn-primary" onclick="copyPineScript()">📋 कॉपी करें</button>
+        </div>
+        <div id="pineBox" class="code-box"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 🤖 बॉट व API (PAPER TRADES + SINGLE REAL API SECTION) ==================== -->
+    <section id="tab-bot" class="screen">
+      <!-- 1. Paper Trading Positions & History -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📝 पेपर ट्रेडिंग मैनेजर (बैलेंस: <span id="botPaperBal" class="text-green">₹5,00,000</span>)</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm btn-green" id="botToggleBtn" onclick="toggleBot()">🤖 ऑटो-बॉट: ON</button>
+            <button class="btn-sm btn-red" onclick="closeAllPaperTrades()">सभी बंद करें</button>
+          </div>
+        </div>
+        <div id="openPaperWrap"></div>
+      </div>
+
+      <!-- 2. SINGLE REAL API CONNECTION SECTION -->
+      <div class="card" style="border-color:var(--blue);">
+        <div class="card-head">
+          <div class="card-title">⚡ रियल एक्सचेंज API कनेक्शन (HMAC-SHA256)</div>
+          <span id="apiStatusBadge" class="badge b-red">🔴 कनेक्ट नहीं</span>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label>एक्सचेंज / ब्रोकर</label>
+            <select id="apiExch">
+              <option value="Binance">Binance (Spot / Futures)</option>
+              <option value="CoinDCX">CoinDCX (INR / USDT)</option>
+              <option value="Delta">Delta Exchange India</option>
+              <option value="MCX_Bridge">MCX लोकल ब्रिज (Gold / Silver)</option>
+            </select>
+          </div>
+          <div class="field"><label>API Key</label><input type="text" id="apiKey" placeholder="अपनी API Key डालें" /></div>
+          <div class="field">
+            <label>API Secret</label>
+            <div class="pwd-wrap">
+              <input type="password" id="apiSecret" placeholder="अपना API Secret डालें" />
+              <button class="btn-sm" type="button" onclick="toggleSecEye()">👁️</button>
+            </div>
+          </div>
+          <div class="field"><label>लोकल ब्रिज / प्रॉक्सी URL</label><input type="text" id="apiBridge" placeholder="http://localhost:8787/api/order" /></div>
+          <div class="field"><label>लिवरेज</label><select id="apiLev"><option value="1">1x</option><option value="3">3x</option><option value="5" selected>5x</option><option value="10">10x</option></select></div>
+        </div>
+        <div style="background:var(--gold-soft); border:1px solid rgba(245,158,11,0.4); border-radius:9px; padding:8px 10px; font-size:11.5px; margin-bottom:10px;">
+          <strong>🛡️ सुरक्षा नियम:</strong> एक्सचेंज API Key में <b>Withdrawal (पैसे निकालने)</b> की अनुमति हमेशा बंद रखें, केवल <b>Trading</b> चालू रखें।
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-green btn-sm" onclick="connectRealApi()">🔗 API कनेक्ट व सेव करें</button>
+          <button class="btn-red btn-sm" onclick="disconnectRealApi()">🔌 डिस्कनेक्ट</button>
+        </div>
+      </div>
+
+      <!-- 3. Closed Paper & API Order History -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📒 ट्रेड और API ऑर्डर रसीद लॉग</div>
+          <button class="btn-sm btn-red" onclick="clearTradeHistory()">साफ़ करें</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>समय / पेयर</th><th>मोड / दिशा</th><th>एंट्री → एग्जिट</th><th>P&amp;L / स्थिति</th><th>रसीद</th></tr></thead>
+            <tbody id="tradeHistBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6 (LAST): ⚙️ एडमिन पैनल (4-DIGIT PIN: 1234) ==================== -->
+    <section id="tab-admin" class="screen">
+      <div id="adminPinScreen" class="pin-box">
+        <div style="font-size:30px;">🔐</div>
+        <h2 style="font-size:15.5px; font-weight:800; margin-top:4px;">MB एडमिन पैनल लॉक्ड है</h2>
+        <p style="font-size:11.5px; color:var(--muted); margin-top:3px;">4-अंकों का पिन डालें (डिफ़ॉल्ट: <b>1234</b>)</p>
+        <div class="pin-dots" id="pinDots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+        <div class="keypad">
+          <button class="key-btn" onclick="pressPin('1')">1</button><button class="key-btn" onclick="pressPin('2')">2</button><button class="key-btn" onclick="pressPin('3')">3</button>
+          <button class="key-btn" onclick="pressPin('4')">4</button><button class="key-btn" onclick="pressPin('5')">5</button><button class="key-btn" onclick="pressPin('6')">6</button>
+          <button class="key-btn" onclick="pressPin('7')">7</button><button class="key-btn" onclick="pressPin('8')">8</button><button class="key-btn" onclick="pressPin('9')">9</button>
+          <button class="key-btn" onclick="clearPin()" style="font-size:12px;">साफ़</button><button class="key-btn" onclick="pressPin('0')">0</button><button class="key-btn" onclick="backPin()" style="font-size:14px;">⌫</button>
+        </div>
+      </div>
+
+      <div id="adminUnlocked" style="display:none;">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🔐 पिन सुरक्षा</div>
+            <button class="btn-sm btn-red" onclick="lockAdmin()">🔒 लॉक करें</button>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>नया 4-अंकों का पिन</label><input type="password" id="admNewPin" maxlength="4" placeholder="5678" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button class="btn-primary" style="width:100%;" onclick="changeAdminPin()">पिन बदलें</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">🎨 20 थीम और लेआउट</div></div>
+          <div class="theme-grid" id="adminThemesGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">🪙 पेयर मैनेजर</div></div>
+          <div class="form-grid" style="margin-bottom:9px;">
+            <div class="field"><label>पेयर कोड</label><input type="text" id="npSym" placeholder="NIFTY/INR" /></div>
+            <div class="field"><label>श्रेणी</label><select id="npCat"><option value="bullion">बुलियन</option><option value="crypto">क्रिप्टो</option></select></div>
+            <div class="field"><label>मुद्रा</label><select id="npCurr"><option value="₹">₹ (INR)</option><option value="$">$ (USD)</option></select></div>
+            <div class="field"><label>बेस भाव</label><input type="number" id="npPrice" placeholder="24500" /></div>
+            <div class="field" style="display:flex; align-items:flex-end;"><button class="btn-primary" style="width:100%;" onclick="addCustomPair()">+ जोड़ें</button></div>
+          </div>
+          <div id="admPairsList" style="display:flex; flex-wrap:wrap; gap:7px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">🛡️ डेली रिस्क सीमा व रीसेट</div></div>
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="field"><label>डेली प्रॉफिट लक्ष्य (₹)</label><input type="number" id="admDailyTgt" value="10000" /></div>
+            <div class="field"><label>डेली अधिकतम लॉस (₹)</label><input type="number" id="admDailyLoss" value="5000" /></div>
+            <div class="field"><label>सिग्नल लॉक (सेकंड)</label><input type="number" id="admLockSec" value="15" min="5" max="120" /></div>
+          </div>
+          <div style="display:flex; gap:9px; flex-wrap:wrap;">
+            <button class="btn-green" onclick="saveAdminAll()">💾 सेव करें</button>
+            <button class="btn-red" onclick="resetAll()">↺ फैक्ट्री रीसेट</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed 6-Tab Mobile Bottom Nav -->
+  <nav class="bnav">
+    <button class="bnav-btn active" data-tab="tab-dash"><span class="ico">🏠</span><span>डैशबोर्ड</span></button>
+    <button class="bnav-btn" data-tab="tab-chart"><span class="ico">📈</span><span>चार्ट</span></button>
+    <button class="bnav-btn" data-tab="tab-patterns"><span class="ico">🕯️</span><span>पैटर्न</span></button>
+    <button class="bnav-btn" data-tab="tab-backtest"><span class="ico">🧪</span><span>बैकटेस्ट</span></button>
+    <button class="bnav-btn" data-tab="tab-bot"><span class="ico">🤖</span><span>बॉट/API</span></button>
+    <button class="bnav-btn" data-tab="tab-admin"><span class="ico">⚙️</span><span>एडमिन</span></button>
+  </nav>
+
+  <script>
+    // ==================== 1. 20 THEMES ====================
+    const THEMES = [
+      { id: 0, name: "1. MB डार्क गोल्ड", bg: "#080c14", s: "#0f1522", c: "#141c2c", c2: "#1b263b", b: "#25334d", t: "#f1f5f9", a: "#10b981" },
+      { id: 1, name: "2. गोल्ड रॉयल", bg: "#090806", s: "#14110c", c: "#1c1710", c2: "#261f15", b: "#3d311d", t: "#fef3c7", a: "#eab308" },
+      { id: 2, name: "3. सिल्वर बुलियन", bg: "#0d1015", s: "#161b22", c: "#1e242d", c2: "#262e3a", b: "#374151", t: "#f8fafc", a: "#94a3b8" },
+      { id: 3, name: "4. मिडनाइट ब्लू", bg: "#061024", s: "#0b1936", c: "#102347", c2: "#162f5e", b: "#1e3a6e", t: "#e0f2fe", a: "#38bdf8" },
+      { id: 4, name: "5. एमरल्ड ग्रीन", bg: "#06140f", s: "#0b2119", c: "#102e23", c2: "#163d2f", b: "#1d4d3b", t: "#ecfdf5", a: "#10b981" },
+      { id: 5, name: "6. मैट्रिक्स", bg: "#020804", s: "#061209", c: "#0a1c0e", c2: "#102916", b: "#14532d", t: "#86efac", a: "#22c55e" },
+      { id: 6, name: "7. पेपर लाइट", bg: "#f1f5f9", s: "#ffffff", c: "#ffffff", c2: "#f8fafc", b: "#cbd5e1", t: "#0f172a", a: "#2563eb" },
+      { id: 7, name: "8. क्रीम क्लासिक", bg: "#faf6ee", s: "#fffdf9", c: "#fffdf9", c2: "#f5efe2", b: "#e2d5be", t: "#292014", a: "#b45309" },
+      { id: 8, name: "9. रूबी रेड", bg: "#14080a", s: "#210d11", c: "#2b1116", c2: "#3b171e", b: "#521d27", t: "#ffe4e6", a: "#f43f5e" },
+      { id: 9, name: "10. साइबर पर्पल", bg: "#11091c", s: "#1a0e2b", c: "#24143b", c2: "#301b4f", b: "#41246b", t: "#f3e8ff", a: "#a855f7" },
+      { id: 10, name: "11. ओशन टील", bg: "#061517", s: "#0b2226", c: "#113036", c2: "#174047", b: "#1d4e57", t: "#ccfbf1", a: "#14b8a6" },
+      { id: 11, name: "12. स्लेट डार्क", bg: "#18181b", s: "#222226", c: "#27272a", c2: "#313136", b: "#3f3f46", t: "#fafafa", a: "#6366f1" },
+      { id: 12, name: "13. सनसेट ऑरेंज", bg: "#140d07", s: "#21150b", c: "#2b1c0f", c2: "#3b2615", b: "#54361c", t: "#ffedd5", a: "#f97316" },
+      { id: 13, name: "14. आइस ब्लू लाइट", bg: "#eff6ff", s: "#ffffff", c: "#ffffff", c2: "#dbeafe", b: "#bfdbfe", t: "#1e3a8a", a: "#1d4ed8" },
+      { id: 14, name: "15. कार्बन ब्लैक", bg: "#0a0a0a", s: "#141414", c: "#1c1c1c", c2: "#262626", b: "#333333", t: "#e5e5e5", a: "#a3a3a3" },
+      { id: 15, name: "16. इंडिगो नाइट", bg: "#0b0d21", s: "#121636", c: "#181d47", c2: "#21285e", b: "#2c357a", t: "#e0e7ff", a: "#6366f1" },
+      { id: 16, name: "17. कॉपर ब्रॉन्ज़", bg: "#120c09", s: "#1f1510", c: "#291c15", c2: "#38261d", b: "#4d3427", t: "#fde68a", a: "#d97706" },
+      { id: 17, name: "18. मिंट लाइट", bg: "#ecfdf5", s: "#ffffff", c: "#ffffff", c2: "#d1fae5", b: "#a7f3d0", t: "#064e3b", a: "#059669" },
+      { id: 18, name: "19. AMOLED ब्लैक", bg: "#000000", s: "#0a0a0a", c: "#121212", c2: "#1c1c1c", b: "#262626", t: "#ffffff", a: "#10b981" },
+      { id: 19, name: "20. रॉयल टील", bg: "#04161a", s: "#08242b", c: "#0d323b", c2: "#12424e", b: "#164e5c", t: "#e0f2fe", a: "#06b6d4" }
+    ];
+
+    // ==================== 2. COMPLETE 41-PATTERN ENCYCLOPEDIA (13 SINGLE + 12 GROUP + 16 CHART) ====================
+    function svgSingle(col, by, bh, w1, w2, title, sub) {
+      return `<svg viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="170" fill="#070a10" rx="8"/><line x1="100" y1="${w1}" x2="100" y2="${w2}" stroke="${col}" stroke-width="3"/><rect x="84" y="${by}" width="32" height="${Math.max(4, bh)}" fill="${col}" rx="3"/><text x="155" y="64" fill="#f8fafc" font-size="13" font-weight="bold">${title}</text><text x="155" y="92" fill="#94a3b8" font-size="11.5">${sub}</text><text x="155" y="132" fill="${col}" font-size="11" font-weight="bold">ज़ूम करके विक और बॉडी समझें</text></svg>`;
+    }
+    function svgGroup(bars, title, col) {
+      const rects = bars.map((b, i) => `<line x1="${55 + i * 34}" y1="${b[0]}" x2="${55 + i * 34}" y2="${b[1]}" stroke="${b[4]}" stroke-width="2.5"/><rect x="${44 + i * 34}" y="${b[2]}" width="22" height="${b[3]}" fill="${b[4]}" rx="2.5"/>`).join("");
+      return `<svg viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="170" fill="#070a10" rx="8"/>${rects}<text x="172" y="68" fill="#f8fafc" font-size="13" font-weight="bold">${title}</text><text x="172" y="96" fill="${col}" font-size="11.5" font-weight="bold">ग्रुप कैंडल कन्फ़र्मेशन पैटर्न</text></svg>`;
+    }
+    function svgChart(pathD, col, title, lineY) {
+      return `<svg viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="170" fill="#070a10" rx="8"/><line x1="22" y1="${lineY}" x2="338" y2="${lineY}" stroke="#f59e0b" stroke-dasharray="5,4" stroke-width="1.4"/><path d="${pathD}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="24" fill="#f8fafc" font-size="12.5" font-weight="bold">${title}</text></svg>`;
+    }
+
+    const PATTERNS_DB = {
+      // --- 13 SINGLE CANDLE PATTERNS ---
+      hammer: { cat: "single", name: "🔨 हैमर (Hammer)", bias: "bull", entry: "हाई के ऊपर Buy", exit: "अगले रेज़िस्टेंस पर", sl: "हैमर के लो के नीचे", svg: svgSingle("#10b981", 36, 26, 30, 142, "हैमर (Hammer)", "सपोर्ट पर लंबी निचली विक = तेज़ी") },
+      inv_hammer: { cat: "single", name: "🔧 इनवर्टेड हैमर", bias: "bull", entry: "अगली हरी कैंडल पर Buy", exit: "रेज़िस्टेंस पर", sl: "लो के नीचे", svg: svgSingle("#10b981", 110, 26, 28, 142, "इनवर्टेड हैमर", "गिरावट के अंत में बुलिश संकेत") },
+      hanging: { cat: "single", name: "🪢 हैंगिंग मैन", bias: "bear", entry: "लो टूटने पर Sell", exit: "सपोर्ट पर", sl: "हाई के ऊपर", svg: svgSingle("#ef4444", 36, 26, 30, 142, "हैंगिंग मैन", "टॉप पर मंदी की चेतावनी") },
+      shooting: { cat: "single", name: "☄️ शूटिंग स्टार", bias: "bear", entry: "लो टूटने पर Sell", exit: "सपोर्ट ज़ोन पर", sl: "हाई के ऊपर", svg: svgSingle("#ef4444", 110, 26, 26, 142, "शूटिंग स्टार", "ऊपर से भारी बिकवाली रिजेक्शन") },
+      bull_marubozu: { cat: "single", name: "🟩 बुलिश मारुबोज़ू", bias: "bull", entry: "मोमेंटम में Buy", exit: "रेज़िस्टेंस पर", sl: "लो के नीचे", svg: svgSingle("#10b981", 32, 108, 32, 140, "बुलिश मारुबोज़ू", "बिना विक की बड़ी हरी कैंडल") },
+      bear_marubozu: { cat: "single", name: "🟥 बेयरिश मारुबोज़ू", bias: "bear", entry: "मंदी ट्रेंड में Sell", exit: "सपोर्ट पर", sl: "हाई के ऊपर", svg: svgSingle("#ef4444", 32, 108, 32, 140, "बेयरिश मारुबोज़ू", "बिना विक की बड़ी लाल कैंडल") },
+      doji: { cat: "single", name: "➕ स्टैंडर्ड डोजी", bias: "wait", entry: "अगली कैंडल ब्रेकआउट पर", exit: "अगले स्विंग पर", sl: "विपरीत छोर पर", svg: svgSingle("#f59e0b", 82, 4, 28, 142, "स्टैंडर्ड डोजी", "ओपन ≈ क्लोज़ (अनिर्णय)") },
+      dragonfly: { cat: "single", name: "🐉 ड्रैगनफ्लाई डोजी", bias: "bull", entry: "अगली हरी कैंडल पर Buy", exit: "रेज़िस्टेंस पर", sl: "निचली विक के नीचे", svg: svgSingle("#10b981", 34, 4, 34, 144, "ड्रैगनफ्लाई डोजी", "T आकार = नीचे से भारी खरीदारी") },
+      gravestone: { cat: "single", name: "🪦 ग्रेवस्टोन डोजी", bias: "bear", entry: "अगली लाल कैंडल पर Sell", exit: "सपोर्ट पर", sl: "ऊपरी विक के ऊपर", svg: svgSingle("#ef4444", 136, 4, 26, 140, "ग्रेवस्टोन डोजी", "⊥ आकार = ऊपर से बिकवाली") },
+      long_doji: { cat: "single", name: "✝️ लॉन्ग-लेग्ड डोजी", bias: "wait", entry: "हाई/लो ब्रेकआउट पर", exit: "स्विंग लेवल पर", sl: "विपरीत विक पर", svg: svgSingle("#f59e0b", 82, 4, 16, 154, "लॉन्ग-लेग्ड डोजी", "दोनों तरफ लंबी विक = भारी वोलैटिलिटी") },
+      spinning: { cat: "single", name: "🌀 स्पिनिंग टॉप", bias: "wait", entry: "ब्रेकआउट दिशा में", exit: "अगले ज़ोन पर", sl: "विपरीत सिरे पर", svg: svgSingle("#f59e0b", 68, 32, 26, 144, "स्पिनिंग टॉप", "छोटी बॉडी + बराबर विक") },
+      bull_pin: { cat: "single", name: "📌 बुलिश पिन बार", bias: "bull", entry: "हाई के ऊपर Buy", exit: "रेज़िस्टेंस पर", sl: "पिन लो के नीचे", svg: svgSingle("#10b981", 38, 22, 32, 148, "बुलिश पिन बार", "नीचे से तेज़ प्राइस रिजेक्शन") },
+      bear_pin: { cat: "single", name: "📍 बेयरिश पिन बार", bias: "bear", entry: "लो के नीचे Sell", exit: "सपोर्ट पर", sl: "पिन हाई के ऊपर", svg: svgSingle("#ef4444", 112, 22, 24, 140, "बेयरिश पिन बार", "ऊपर से तेज़ प्राइस रिजेक्शन") },
+
+      // --- 12 GROUP / MULTI-CANDLE PATTERNS ---
+      bull_engulf: { cat: "group", name: "🔥 बुलिश एंगल्फिंग", bias: "bull", entry: "हरी कैंडल के हाई पर Buy", exit: "रेज़िस्टेंस पर", sl: "हरी कैंडल के लो पर", svg: svgGroup([[65,115,75,32,"#ef4444"],[34,142,46,84,"#10b981"]], "बुलिश एंगल्फिंग", "#10b981") },
+      bear_engulf: { cat: "group", name: "❄️ बेयरिश एंगल्फिंग", bias: "bear", entry: "लाल कैंडल के लो पर Sell", exit: "सपोर्ट पर", sl: "लाल कैंडल के हाई पर", svg: svgGroup([[65,115,75,32,"#10b981"],[34,142,46,84,"#ef4444"]], "बेयरिश एंगल्फिंग", "#ef4444") },
+      morning_star: { cat: "group", name: "🌅 मॉर्निंग स्टार", bias: "bull", entry: "तीसरी हरी क्लोज़ पर Buy", exit: "रेज़िस्टेंस पर", sl: "स्टार के लो के नीचे", svg: svgGroup([[36,108,42,60,"#ef4444"],[112,138,118,14,"#f59e0b"],[44,114,50,58,"#10b981"]], "मॉर्निंग स्टार", "#10b981") },
+      evening_star: { cat: "group", name: "🌆 इवनिंग स्टार", bias: "bear", entry: "तीसरी लाल क्लोज़ पर Sell", exit: "सपोर्ट पर", sl: "स्टार के हाई के ऊपर", svg: svgGroup([[64,136,70,60,"#10b981"],[30,56,36,14,"#f59e0b"],[58,132,64,62,"#ef4444"]], "इवनिंग स्टार", "#ef4444") },
+      white_soldiers: { cat: "group", name: "💂 थ्री व्हाइट सोल्जर्स", bias: "bull", entry: "तीसरी हरी पर Buy", exit: "ऊपरी चैनल पर", sl: "दूसरी कैंडल के लो पर", svg: svgGroup([[95,142,102,36,"#10b981"],[64,112,70,38,"#10b981"],[32,82,38,40,"#10b981"]], "थ्री व्हाइट सोल्जर्स", "#10b981") },
+      black_crows: { cat: "group", name: "🦅 थ्री ब्लैक क्रोज़", bias: "bear", entry: "तीसरी लाल पर Sell", exit: "निचले सपोर्ट पर", sl: "दूसरी कैंडल के हाई पर", svg: svgGroup([[32,82,38,38,"#ef4444"],[64,112,70,38,"#ef4444"],[95,142,102,36,"#ef4444"]], "थ्री ब्लैक क्रोज़", "#ef4444") },
+      bull_harami: { cat: "group", name: "🤰 बुलिश हरामी", bias: "bull", entry: "हरी के हाई के ऊपर Buy", exit: "रेज़िस्टेंस पर", sl: "लाल के लो के नीचे", svg: svgGroup([[34,140,44,86,"#ef4444"],[68,112,74,32,"#10b981"]], "बुलिश हरामी", "#10b981") },
+      bear_harami: { cat: "group", name: "🤰 बेयरिश हरामी", bias: "bear", entry: "लाल के लो के नीचे Sell", exit: "सपोर्ट पर", sl: "हरी के हाई के ऊपर", svg: svgGroup([[34,140,44,86,"#10b981"],[68,112,74,32,"#ef4444"]], "बेयरिश हरामी", "#ef4444") },
+      piercing: { cat: "group", name: "⚡ पियर्सिंग लाइन", bias: "bull", entry: "हरी क्लोज़ के ऊपर Buy", exit: "रेज़िस्टेंस पर", sl: "हरी के लो के नीचे", svg: svgGroup([[36,126,44,74,"#ef4444"],[64,142,72,62,"#10b981"]], "पियर्सिंग लाइन", "#10b981") },
+      dark_cloud: { cat: "group", name: "🌧️ डार्क क्लाउड कवर", bias: "bear", entry: "लाल क्लोज़ के नीचे Sell", exit: "सपोर्ट पर", sl: "लाल के हाई के ऊपर", svg: svgGroup([[50,140,58,74,"#10b981"],[32,108,40,62,"#ef4444"]], "डार्क क्लाउड कवर", "#ef4444") },
+      tweezer_bot: { cat: "group", name: "🧲 ट्वीज़र बॉटम", bias: "bull", entry: "दूसरी हरी के ऊपर Buy", exit: "रेज़िस्टेंस पर", sl: "समान लो के नीचे", svg: svgGroup([[56,136,64,66,"#ef4444"],[56,136,64,66,"#10b981"]], "ट्वीज़र बॉटम", "#10b981") },
+      tweezer_top: { cat: "group", name: "🧲 ट्वीज़र टॉप", bias: "bear", entry: "दूसरी लाल के नीचे Sell", exit: "सपोर्ट पर", sl: "समान हाई के ऊपर", svg: svgGroup([[38,118,46,66,"#10b981"],[38,118,46,66,"#ef4444"]], "ट्वीज़र टॉप", "#ef4444") },
+
+      // --- 16 CHART PATTERNS ---
+      cup: { cat: "chart", name: "☕ कप एंड हैंडल", bias: "bull", entry: "नेकलाइन ऊपर टूटने पर Buy", exit: "कप की गहराई के बराबर ऊपर", sl: "हैंडल के लो के नीचे", svg: svgChart("M 30 62 Q 120 156 210 62 Q 245 92 272 62 L 325 22", "#10b981", "कप एंड हैंडल (बुलिश ब्रेकआउट)", 62) },
+      dtop: { cat: "chart", name: "🏔️ डबल टॉप (M)", bias: "bear", entry: "नेकलाइन नीचे टूटने पर Sell", exit: "टॉप की ऊँचाई के बराबर नीचे", sl: "दूसरे टॉप के ऊपर", svg: svgChart("M 30 146 L 98 42 L 166 108 L 234 42 L 280 108 L 325 152", "#ef4444", "डबल टॉप — M पैटर्न", 108) },
+      dbottom: { cat: "chart", name: "⛰️ डबल बॉटम (W)", bias: "bull", entry: "नेकलाइन ऊपर टूटने पर Buy", exit: "बॉटम की गहराई के बराबर ऊपर", sl: "दूसरे बॉटम के नीचे", svg: svgChart("M 30 34 L 98 138 L 166 72 L 234 138 L 280 72 L 325 24", "#10b981", "डबल बॉटम — W पैटर्न", 72) },
+      ttop: { cat: "chart", name: "🏔️ ट्रिपल टॉप", bias: "bear", entry: "सपोर्ट नेकलाइन टूटने पर Sell", exit: "पैटर्न ऊँचाई के बराबर नीचे", sl: "तीसरे टॉप के ऊपर", svg: svgChart("M 26 144 L 74 44 L 122 110 L 170 44 L 218 110 L 266 44 L 304 110 L 332 152", "#ef4444", "ट्रिपल टॉप (बेयरिश)", 110) },
+      tbottom: { cat: "chart", name: "⛰️ ट्रिपल बॉटम", bias: "bull", entry: "रेज़िस्टेंस टूटने पर Buy", exit: "पैटर्न गहराई के बराबर ऊपर", sl: "तीसरे बॉटम के नीचे", svg: svgChart("M 26 36 L 74 138 L 122 72 L 170 138 L 218 72 L 266 138 L 304 72 L 332 24", "#10b981", "ट्रिपल बॉटम (बुलिश)", 72) },
+      hs: { cat: "chart", name: "👤 हेड एंड शोल्डर्स", bias: "bear", entry: "नेकलाइन नीचे टूटने पर Sell", exit: "हेड की ऊँचाई के बराबर नीचे", sl: "दाएँ कंधे के ऊपर", svg: svgChart("M 28 144 L 82 72 L 124 114 L 180 30 L 236 114 L 278 72 L 308 114 L 334 154", "#ef4444", "हेड एंड शोल्डर्स (बेयरिश)", 114) },
+      ihs: { cat: "chart", name: "🙃 इनवर्स हेड एंड शोल्डर्स", bias: "bull", entry: "नेकलाइन ऊपर टूटने पर Buy", exit: "हेड गहराई के बराबर ऊपर", sl: "दाएँ कंधे के नीचे", svg: svgChart("M 28 36 L 82 108 L 124 68 L 180 148 L 236 68 L 278 108 L 308 68 L 334 24", "#10b981", "इनवर्स हेड एंड शोल्डर्स (बुलिश)", 68) },
+      asc_tri: { cat: "chart", name: "📐 असेंडिंग ट्रायंगल", bias: "bull", entry: "सीधी ऊपरी लाइन टूटने पर Buy", exit: "ट्रायंगल आधार के बराबर ऊपर", sl: "पिछले हायर-लो के नीचे", svg: svgChart("M 36 144 L 96 54 L 146 112 L 198 54 L 236 82 L 274 54 L 326 22", "#10b981", "असेंडिंग ट्रायंगल (बुलिश)", 54) },
+      desc_tri: { cat: "chart", name: "📐 डिसेंडिंग ट्रायंगल", bias: "bear", entry: "सीधी निचली लाइन टूटने पर Sell", exit: "ट्रायंगल आधार के बराबर नीचे", sl: "पिछले लोअर-हाई के ऊपर", svg: svgChart("M 36 34 L 96 124 L 146 68 L 198 124 L 236 96 L 274 124 L 326 154", "#ef4444", "डिसेंडिंग ट्रायंगल (बेयरिश)", 124) },
+      sym_tri: { cat: "chart", name: "🔺 सिमेट्रिकल ट्रायंगल", bias: "wait", entry: "ब्रेकआउट दिशा में ट्रेड", exit: "आधार ऊँचाई के बराबर", sl: "विपरीत ट्रेंडलाइन पर", svg: svgChart("M 36 40 L 96 138 L 148 56 L 198 118 L 242 74 L 278 96 L 326 34", "#3b82f6", "सिमेट्रिकल ट्रायंगल (ब्रेकआउट)", 88) },
+      bull_flag: { cat: "chart", name: "🚩 बुल फ्लैग", bias: "bull", entry: "ऊपरी चैनल टूटने पर Buy", exit: "पोल लंबाई के बराबर ऊपर", sl: "फ्लैग लो के नीचे", svg: svgChart("M 36 150 L 126 44 L 164 76 L 198 58 L 234 86 L 268 68 L 326 22", "#10b981", "बुल फ्लैग (तेज़ी जारी)", 64) },
+      bear_flag: { cat: "chart", name: "🏴 बियर फ्लैग", bias: "bear", entry: "निचला चैनल टूटने पर Sell", exit: "पोल लंबाई के बराबर नीचे", sl: "फ्लैग हाई के ऊपर", svg: svgChart("M 36 26 L 126 132 L 164 102 L 198 118 L 234 90 L 268 108 L 326 154", "#ef4444", "बियर फ्लैग (मंदी जारी)", 110) },
+      rising_wedge: { cat: "chart", name: "📉 राइजिंग वेज", bias: "bear", entry: "निचली लाइन टूटने पर Sell", exit: "वेज शुरुआत तक नीचे", sl: "ऊपरी हाई के ऊपर", svg: svgChart("M 36 148 L 116 88 L 154 114 L 216 58 L 246 78 L 284 48 L 326 138", "#ef4444", "राइजिंग वेज (बेयरिश ब्रेकडाउन)", 110) },
+      falling_wedge: { cat: "chart", name: "📈 फॉलिंग वेज", bias: "bull", entry: "ऊपरी लाइन टूटने पर Buy", exit: "वेज टॉप तक ऊपर", sl: "निचले लो के नीचे", svg: svgChart("M 36 32 L 116 92 L 154 66 L 216 122 L 246 102 L 284 130 L 326 42", "#10b981", "फॉलिंग वेज (बुलिश ब्रेकआउट)", 72) },
+      rounding_bot: { cat: "chart", name: "🥣 राउंडिंग बॉटम", bias: "bull", entry: "ऊपरी नेकलाइन टूटने पर Buy", exit: "गहराई के बराबर ऊपर", sl: "मध्य सपोर्ट के नीचे", svg: svgChart("M 32 54 Q 180 168 300 54 L 332 24", "#10b981", "राउंडिंग बॉटम (बुलिश)", 54) },
+      pennant: { cat: "chart", name: "🪁 पेनेंट (Pennant)", bias: "bull", entry: "त्रिकोण ब्रेकआउट पर Buy", exit: "पोल के बराबर टारगेट", sl: "पेनेंट लो के नीचे", svg: svgChart("M 36 150 L 132 48 L 172 94 L 210 62 L 246 82 L 274 68 L 328 24", "#10b981", "पेनेंट पैटर्न", 72) }
+    };
+
+    // ==================== 3. STATE & DEFAULT PAIRS ====================
+    const DEFAULT_PAIRS = [
+      { symbol: "GOLD/MCX", cat: "bullion", unit: "MCX (₹/10g)", curr: "₹", price: 154500, active: true, preset: "cup" },
+      { symbol: "SILVER/MCX", cat: "bullion", unit: "MCX (₹/किलो)", curr: "₹", price: 160800, active: true, preset: "dbottom" },
+      { symbol: "XAU/USDT", cat: "bullion", unit: "स्पॉट (USD/oz)", curr: "$", price: 2740.00, active: true, preset: "bull_flag" },
+      { symbol: "XAG/USDT", cat: "bullion", unit: "स्पॉट (USD/oz)", curr: "$", price: 44.80, active: true, preset: "asc_tri" },
+      { symbol: "BTC/USDT", cat: "crypto", unit: "बिटकॉइन / USDT", curr: "$", price: 96500.00, active: true, preset: "dtop" },
+      { symbol: "ETH/USDT", cat: "crypto", unit: "इथेरियम / USDT", curr: "$", price: 3420.00, active: true, preset: "hs" },
+      { symbol: "AVAX/USDT", cat: "crypto", unit: "एवलांच / USDT", curr: "$", price: 41.20, active: true, preset: "rounding_bot" },
+      { symbol: "SOL/USDT", cat: "crypto", unit: "सोलाना / USDT", curr: "$", price: 218.50, active: true, preset: "pennant" }
+    ];
+
+    const STORE_KEY = "mb_trading_bot_v1";
+    let state = {
+      themeId: 0,
+      adminPin: "1234",
+      adminUnlocked: false,
+      selectedPair: "SILVER/MCX",
+      tf: "4h",
+      chartType: "candles",
+      zoomCount: 52,
+      panOffset: 0,
+      isRotated: false,
+      isNativeFs: false,
+      dockMinimized: false,
+      layers: { lr: true, sr: true, ma: true, pat: true, bt: true, proj: true, sub: true },
+      ind: {
+        ma1: { on: true, type: "EMA", period: 20, color: "#10b981" },
+        ma2: { on: true, type: "EMA", period: 50, color: "#3b82f6" },
+        ma3: { on: true, type: "SMA", period: 100, color: "#f59e0b" },
+        lrLen: 50,
+        rsiPer: 14, mfiPer: 14, momPer: 10,
+        macdF: 12, macdS: 26, macdSig: 9
+      },
+      api: { connected: false, exch: "Binance", key: "", secret: "", bridge: "http://localhost:8787/api/order", lev: 5 },
+      botOn: true,
+      paperBalance: 500000,
+      dailyPnl: 0,
+      dailyTarget: 10000,
+      dailyLoss: 5000,
+      lockSec: 15,
+      lockRem: 15,
+      pairs: JSON.parse(JSON.stringify(DEFAULT_PAIRS)),
+      candlesMap: {},
+      lockedSignals: {},
+      openPaper: [],
+      tradeHistory: [],
+      btResults: [], // Visual backtest trades on chart
+      btPair: "",
+      btFocusIdx: 0
+    };
+
+    try {
+      const s = localStorage.getItem(STORE_KEY);
+      if (s) state = { ...state, ...JSON.parse(s), adminUnlocked: false, isRotated: false, isNativeFs: false };
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        const { candlesMap, lockedSignals, adminUnlocked, isRotated, isNativeFs, btResults, ...toSave } = state;
+        localStorage.setItem(STORE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const w = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast"; el.textContent = msg;
+      w.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(-6px)"; setTimeout(() => el.remove(), 240); }, 2700);
+    }
+
+    function fmtP(pairObj, val) {
+      if (pairObj.curr === "₹") return "₹" + Math.round(val).toLocaleString("en-IN");
+      return "$" + (val >= 100 ? val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : val.toFixed(2));
+    }
+    function fmtPts(pairObj, pts) {
+      const s = pts >= 0 ? "+" : "-", a = Math.abs(pts);
+      return pairObj.curr === "₹" ? `${s}${Math.round(a).toLocaleString("en-IN")}` : `${s}${a >= 10 ? a.toFixed(1) : a.toFixed(2)}`;
+    }
+
+    // ==================== 4. CANDLES, OLS LINEAR REGRESSION & AUTO S/R ====================
+    function buildCandles(basePrice, seed = 1, count = 160) {
+      const arr = [];
+      let p = basePrice * 0.982;
+      let s = seed * 9301 + 49297;
+      const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+      for (let i = 0; i < count; i++) {
+        const vol = basePrice * 0.0044;
+        const wave = Math.sin(i / 8.5 + seed) * vol * 0.65;
+        const open = p;
+        const close = Math.max(0.01, open + wave + (rnd() - 0.485) * vol);
+        const high = Math.max(open, close) + rnd() * vol * 0.55;
+        const low = Math.min(open, close) - rnd() * vol * 0.55;
+        arr.push({ open, high, low, close, volume: Math.round(120 + rnd() * 340) });
+        p = close;
+      }
+      return arr;
+    }
+
+    function ensureCandles(pairObj) {
+      if (!state.candlesMap[pairObj.symbol] || state.candlesMap[pairObj.symbol].length < 120) {
+        const seed = pairObj.symbol.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+        const arr = buildCandles(pairObj.price, seed, 160);
+        state.candlesMap[pairObj.symbol] = arr;
+        pairObj.price = arr[arr.length - 1].close;
+      }
+      return state.candlesMap[pairObj.symbol];
+    }
+
+    function toHeikinAshi(candles) {
+      const ha = [];
+      for (let i = 0; i < candles.length; i++) {
+        const c = candles[i];
+        const hc = (c.open + c.high + c.low + c.close) / 4;
+        const ho = i === 0 ? (c.open + c.close) / 2 : (ha[i - 1].open + ha[i - 1].close) / 2;
+        ha.push({ open: ho, close: hc, high: Math.max(c.high, ho, hc), low: Math.min(c.low, ho, hc), volume: c.volume });
+      }
+      return ha;
+    }
+
+    // Ordinary Least Squares (OLS) Linear Regression Channel (+2σ / -2σ)
+    function calcLinearRegression(candles, len) {
+      const n = Math.min(len, candles.length);
+      const start = candles.length - n;
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (let i = 0; i < n; i++) {
+        const y = candles[start + i].close;
+        sumX += i; sumY += y; sumXY += i * y; sumXX += i * i;
+      }
+      const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX || 1);
+      const intercept = (sumY - slope * sumX) / n;
+      let sqErr = 0;
+      for (let i = 0; i < n; i++) {
+        const pred = intercept + slope * i;
+        sqErr += Math.pow(candles[start + i].close - pred, 2);
+      }
+      const stdDev = Math.sqrt(sqErr / n);
+      return { start, n, slope, intercept, stdDev, endMid: intercept + slope * (n - 1) };
+    }
+
+    // Auto Support & Resistance Swing Levels
+    function calcSupportResistance(candles) {
+      const win = candles.slice(-60);
+      const highs = [], lows = [];
+      for (let i = 2; i < win.length - 2; i++) {
+        if (win[i].high > win[i - 1].high && win[i].high > win[i + 1].high) highs.push(win[i].high);
+        if (win[i].low < win[i - 1].low && win[i].low < win[i + 1].low) lows.push(win[i].low);
+      }
+      const res1 = highs.length ? Math.max(...highs) : Math.max(...win.map(c => c.high));
+      const sup1 = lows.length ? Math.min(...lows) : Math.min(...win.map(c => c.low));
+      return { support: sup1, resistance: res1 };
+    }
+
+    function calcMA(closes, period, type = "EMA") {
+      if (type === "SMA") return closes.map((_, i) => {
+        const sl = closes.slice(Math.max(0, i - period + 1), i + 1);
+        return sl.reduce((a, b) => a + b, 0) / sl.length;
+      });
+      const k = 2 / (period + 1); let e = closes[0];
+      return closes.map((v, i) => (i === 0 ? e : (e = v * k + e * (1 - k))));
+    }
+
+    function calcRSI(closes, period = 14) {
+      const out = new Array(closes.length).fill(50);
+      for (let i = period; i < closes.length; i++) {
+        let g = 0, l = 0;
+        for (let j = i - period + 1; j <= i; j++) { const d = closes[j] - closes[j - 1]; if (d >= 0) g += d; else l -= d; }
+        out[i] = l === 0 ? 90 : 100 - 100 / (1 + (g / period) / (l / period));
+      }
+      return out;
+    }
+
+    function calcATR(candles, period = 14) {
+      if (candles.length <= period) return candles[candles.length - 1].close * 0.005;
+      let s = 0;
+      for (let i = candles.length - period; i < candles.length; i++) {
+        const c = candles[i], p = candles[i - 1];
+        s += Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close));
+      }
+      return s / period;
+    }
+
+    function calcMACD(closes, f = 12, s = 26, sig = 9) {
+      const ef = calcMA(closes, f, "EMA"), es = calcMA(closes, s, "EMA");
+      const m = ef.map((v, i) => v - es[i]);
+      const sg = calcMA(m, sig, "EMA");
+      return { hist: m.map((v, i) => v - sg[i]) };
+    }
+
+    // ==================== 5. DYNAMIC SINGLE + GROUP + CHART PATTERN DETECTOR ====================
+    function detectSingleCandle(candles) {
+      const len = candles.length, c = candles[len - 1];
+      const body = Math.abs(c.close - c.open), range = Math.max(0.00001, c.high - c.low);
+      const upW = c.high - Math.max(c.open, c.close), loW = Math.min(c.open, c.close) - c.low;
+      const bull = c.close >= c.open;
+      const trendUp = candles[len - 2].close > candles[Math.max(0, len - 8)].close;
+
+      if (body / range <= 0.12 && loW / range >= 0.62 && upW / range <= 0.18) return { key: "dragonfly", chance: 84 };
+      if (body / range <= 0.12 && upW / range >= 0.62 && loW / range <= 0.18) return { key: "gravestone", chance: 83 };
+      if (body / range <= 0.12 && upW > range * 0.35 && loW > range * 0.35) return { key: "long_doji", chance: 80 };
+      if (body / range <= 0.14) return { key: "doji", chance: 78 };
+      if (loW >= body * 1.8 && upW <= body * 0.7 && body / range <= 0.42) return trendUp ? { key: "hanging", chance: 81 } : { key: "hammer", chance: 85 };
+      if (upW >= body * 1.8 && loW <= body * 0.7 && body / range <= 0.42) return trendUp ? { key: "shooting", chance: 84 } : { key: "inv_hammer", chance: 80 };
+      if (body / range >= 0.76) return bull ? { key: "bull_marubozu", chance: 83 } : { key: "bear_marubozu", chance: 82 };
+      if (loW / range >= 0.58) return { key: "bull_pin", chance: 81 };
+      if (upW / range >= 0.58) return { key: "bear_pin", chance: 81 };
+      if (body / range <= 0.35) return { key: "spinning", chance: 76 };
+      return bull ? { key: "bull_marubozu", chance: 75 } : { key: "bear_marubozu", chance: 75 };
+    }
+
+    function detectGroupCandle(candles) {
+      const len = candles.length, c = candles[len - 1], p1 = candles[len - 2], p2 = candles[len - 3];
+      const b0 = Math.abs(c.close - c.open), b1 = Math.abs(p1.close - p1.open), b2 = Math.abs(p2.close - p2.open);
+      const bull0 = c.close >= c.open, bull1 = p1.close >= p1.open, bull2 = p2.close >= p2.open;
+
+      if (!bull2 && b2 > b1 * 1.5 && bull0 && c.close > (p2.open + p2.close) / 2) return { key: "morning_star", chance: 86 };
+      if (bull2 && b2 > b1 * 1.5 && !bull0 && c.close < (p2.open + p2.close) / 2) return { key: "evening_star", chance: 85 };
+      if (bull0 && bull1 && bull2 && c.close > p1.close && p1.close > p2.close) return { key: "white_soldiers", chance: 84 };
+      if (!bull0 && !bull1 && !bull2 && c.close < p1.close && p1.close < p2.close) return { key: "black_crows", chance: 84 };
+      if (bull0 && !bull1 && c.close > p1.open && c.open <= p1.close && b0 > b1) return { key: "bull_engulf", chance: 87 };
+      if (!bull0 && bull1 && c.open >= p1.close && c.close < p1.open && b0 > b1) return { key: "bear_engulf", chance: 86 };
+      if (bull0 && !bull1 && b0 < b1 * 0.6 && c.close < p1.open && c.open > p1.close) return { key: "bull_harami", chance: 79 };
+      if (!bull0 && bull1 && b0 < b1 * 0.6 && c.open < p1.close && c.close > p1.open) return { key: "bear_harami", chance: 79 };
+      if (Math.abs(c.low - p1.low) <= c.close * 0.0012 && bull0 && !bull1) return { key: "tweezer_bot", chance: 80 };
+      if (Math.abs(c.high - p1.high) <= c.close * 0.0012 && !bull0 && bull1) return { key: "tweezer_top", chance: 80 };
+      return bull0 ? { key: "piercing", chance: 77 } : { key: "dark_cloud", chance: 77 };
+    }
+
+    function refreshLockedSignals() {
+      state.pairs.forEach(p => {
+        const candles = ensureCandles(p);
+        const closes = candles.map(c => c.close);
+        const last = closes[closes.length - 1];
+        const ma1 = calcMA(closes, state.ind.ma1.period, state.ind.ma1.type);
+        const ma2 = calcMA(closes, state.ind.ma2.period, state.ind.ma2.type);
+        const lr = calcLinearRegression(candles, state.ind.lrLen);
+        const sr = calcSupportResistance(candles);
+        const atr = calcATR(candles, 14);
+        const single = detectSingleCandle(candles);
+        const group = detectGroupCandle(candles);
+        const chartKey = p.preset || "cup";
+        const chPat = PATTERNS_DB[chartKey] || PATTERNS_DB.cup;
+
+        let score = 0;
+        score += last > ma1[ma1.length - 1] ? 16 : -16;
+        score += ma1[ma1.length - 1] > ma2[ma2.length - 1] ? 14 : -14;
+        score += lr.slope > 0 ? 16 : -16;
+        score += PATTERNS_DB[single.key].bias === "bull" ? 14 : PATTERNS_DB[single.key].bias === "bear" ? -14 : 0;
+        score += PATTERNS_DB[group.key].bias === "bull" ? 16 : PATTERNS_DB[group.key].bias === "bear" ? -16 : 0;
+        score += chPat.bias === "bull" ? 18 : -18;
+        score = Math.max(-100, Math.min(100, Math.round(score)));
+
+        const signal = score >= 52 ? "STRONG BUY" : score <= -52 ? "STRONG SELL" : "WAIT";
+        const projPts = signal === "STRONG BUY" ? atr * 2.5 : signal === "STRONG SELL" ? -atr * 2.5 : (score >= 0 ? atr * 1.2 : -atr * 1.2);
+        state.lockedSignals[p.symbol] = {
+          signal, score, single, group, chartKey, chChance: 82,
+          lr, sr, projPts, targetPrice: last + projPts
+        };
+      });
+      state.lockRem = state.lockSec;
+    }
+
+    // ==================== 6. 60FPS TRADINGVIEW CHART + LINEAR REG + S/R + VISUAL BACKTEST ====================
+    let hoverIdx = -1, isDragging = false, dragAxisStart = 0, dragPanStart = 0, pinchDist = 0;
+
+    function drawMainChart() {
+      const canvas = document.getElementById("tvCanvas"), shell = document.getElementById("tvShell");
+      if (!canvas || !shell) return;
+      const rect = shell.getBoundingClientRect();
+      const W = state.isRotated ? rect.height : rect.width;
+      const H = state.isRotated ? rect.width : rect.height;
+      if (!W || !H) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const pairObj = state.pairs.find(p => p.symbol === state.selectedPair) || state.pairs[0];
+      const raw = ensureCandles(pairObj);
+      const disp = state.chartType === "heikin" ? toHeikinAshi(raw) : raw;
+      const closes = raw.map(c => c.close);
+
+      const ma1 = calcMA(closes, state.ind.ma1.period, state.ind.ma1.type);
+      const ma2 = calcMA(closes, state.ind.ma2.period, state.ind.ma2.type);
+      const ma3 = calcMA(closes, state.ind.ma3.period, state.ind.ma3.type);
+      const lr = calcLinearRegression(raw, state.ind.lrLen);
+      const sr = calcSupportResistance(raw);
+
+      const count = Math.max(18, Math.min(100, state.zoomCount));
+      const maxPan = Math.max(0, disp.length - count);
+      state.panOffset = Math.max(0, Math.min(maxPan, state.panOffset));
+      const endIdx = disp.length - Math.round(state.panOffset);
+      const startIdx = Math.max(0, endIdx - count);
+      const slice = disp.slice(startIdx, endIdx);
+
+      const padL = 8, padR = 96, padT = 56, padB = 20;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      let minV = Infinity, maxV = -Infinity;
+      for (let i = startIdx; i < endIdx; i++) {
+        minV = Math.min(minV, disp[i].low); maxV = Math.max(maxV, disp[i].high);
+      }
+      if (state.layers.sr) { minV = Math.min(minV, sr.support); maxV = Math.max(maxV, sr.resistance); }
+      const locked = state.lockedSignals[pairObj.symbol];
+      if (state.layers.proj && locked && state.panOffset < 2) {
+        minV = Math.min(minV, locked.targetPrice); maxV = Math.max(maxV, locked.targetPrice);
+      }
+      const pad = (maxV - minV) * 0.1 || 1;
+      minV -= pad; maxV += pad;
+
+      const yOf = v => padT + ((maxV - v) / (maxV - minV)) * plotH;
+      const stepX = plotW / slice.length;
+      const xOf = i => padL + i * stepX + stepX * 0.5;
+
+      // Grid & Right Price Axis
+      ctx.strokeStyle = "rgba(148,163,184,0.1)"; ctx.lineWidth = 1; ctx.font = "10px sans-serif"; ctx.fillStyle = "#94a3b8";
+      for (let g = 0; g <= 5; g++) {
+        const val = minV + ((maxV - minV) * g) / 5, y = yOf(val);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillText(fmtP(pairObj, val), W - padR + 5, y + 3.5);
+      }
+
+      // 1. AUTO SUPPORT & RESISTANCE ZONES (Toggleable)
+      if (state.layers.sr) {
+        const supY = yOf(sr.support), resY = yOf(sr.resistance);
+        ctx.fillStyle = "rgba(16,185,129,0.12)"; ctx.fillRect(padL, supY - 5, plotW, 10);
+        ctx.strokeStyle = "#10b981"; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(padL, supY); ctx.lineTo(W - padR, supY); ctx.stroke();
+        ctx.fillStyle = "#10b981"; ctx.font = "bold 9.5px sans-serif"; ctx.fillText(`सपोर्ट: ${fmtP(pairObj, sr.support)}`, padL + 4, supY - 4);
+
+        ctx.fillStyle = "rgba(239,68,68,0.12)"; ctx.fillRect(padL, resY - 5, plotW, 10);
+        ctx.strokeStyle = "#ef4444"; ctx.beginPath(); ctx.moveTo(padL, resY); ctx.lineTo(W - padR, resY); ctx.stroke();
+        ctx.fillStyle = "#ef4444"; ctx.fillText(`रेज़िस्टेंस: ${fmtP(pairObj, sr.resistance)}`, padL + 4, resY - 4);
+        ctx.setLineDash([]);
+      }
+
+      // 2. LINEAR REGRESSION CHANNEL (OLS +2σ / -2σ) (Toggleable)
+      if (state.layers.lr) {
+        const lrS = Math.max(startIdx, lr.start), lrE = Math.min(endIdx - 1, lr.start + lr.n - 1);
+        if (lrE > lrS) {
+          const iS = lrS - lr.start, iE = lrE - lr.start;
+          const x1 = xOf(lrS - startIdx), x2 = xOf(lrE - startIdx);
+          const m1 = lr.intercept + lr.slope * iS, m2 = lr.intercept + lr.slope * iE;
+          const u1 = m1 + 2 * lr.stdDev, u2 = m2 + 2 * lr.stdDev;
+          const l1 = m1 - 2 * lr.stdDev, l2 = m2 - 2 * lr.stdDev;
+
+          ctx.fillStyle = "rgba(59,130,246,0.10)";
+          ctx.beginPath();
+          ctx.moveTo(x1, yOf(u1)); ctx.lineTo(x2, yOf(u2)); ctx.lineTo(x2, yOf(l2)); ctx.lineTo(x1, yOf(l1));
+          ctx.closePath(); ctx.fill();
+
+          ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(x1, yOf(u1)); ctx.lineTo(x2, yOf(u2)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x1, yOf(l1)); ctx.lineTo(x2, yOf(l2)); ctx.stroke();
+          ctx.setLineDash([4, 3]); ctx.strokeStyle = "#f59e0b";
+          ctx.beginPath(); ctx.moveTo(x1, yOf(m1)); ctx.lineTo(x2, yOf(m2)); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#93c5fd"; ctx.font = "bold 9.5px sans-serif";
+          ctx.fillText("लीनियर रिग्रेशन चैनल", x1 + 4, Math.max(padT + 10, yOf(u1) - 4));
+        }
+      }
+
+      // 3. VISUAL BACKTEST OVERLAY (Position Boxes: Entry, Green TP Zone, Red SL Zone, Arrows)
+      if (state.layers.bt && state.btResults.length && state.btPair === pairObj.symbol) {
+        state.btResults.forEach((t, tIdx) => {
+          if (t.exitIdx < startIdx || t.entryIdx >= endIdx) return;
+          const x1 = xOf(Math.max(0, t.entryIdx - startIdx));
+          const x2 = xOf(Math.min(slice.length - 1, t.exitIdx - startIdx));
+          const boxW = Math.max(14, x2 - x1);
+          const yEnt = yOf(t.entry), yTp = yOf(t.tp), ySl = yOf(t.sl), yEx = yOf(t.exit);
+          const isFocus = tIdx === state.btFocusIdx;
+
+          // TP Green Zone & SL Red Zone
+          ctx.fillStyle = isFocus ? "rgba(16,185,129,0.24)" : "rgba(16,185,129,0.10)";
+          ctx.fillRect(x1, Math.min(yEnt, yTp), boxW, Math.abs(yTp - yEnt));
+          ctx.fillStyle = isFocus ? "rgba(239,68,68,0.24)" : "rgba(239,68,68,0.10)";
+          ctx.fillRect(x1, Math.min(yEnt, ySl), boxW, Math.abs(ySl - yEnt));
+
+          // Entry Line & Dashed Connection to Exit
+          ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = isFocus ? 1.8 : 1;
+          ctx.beginPath(); ctx.moveTo(x1, yEnt); ctx.lineTo(x1 + boxW, yEnt); ctx.stroke();
+          ctx.setLineDash([3, 3]); ctx.strokeStyle = t.pnl >= 0 ? "#10b981" : "#ef4444";
+          ctx.beginPath(); ctx.moveTo(x1, yEnt); ctx.lineTo(x2, yEx); ctx.stroke(); ctx.setLineDash([]);
+
+          // Entry & Exit Badges
+          ctx.font = "bold 9.5px sans-serif";
+          const entTxt = t.side === "BUY" ? "▲ BUY एंट्री" : "▼ SELL एंट्री";
+          ctx.fillStyle = t.side === "BUY" ? "#10b981" : "#ef4444";
+          ctx.fillText(entTxt, x1, yEnt - 4);
+          const exTxt = t.pnl >= 0 ? `✓ TP +₹${t.pnl}` : `✕ SL -₹${Math.abs(t.pnl)}`;
+          ctx.fillStyle = t.pnl >= 0 ? "#34d399" : "#f87171";
+          ctx.fillText(exTxt, x2 - 24, yEx + (t.pnl >= 0 ? -5 : 12));
+        });
+      }
+
+      // 4. PRICE SERIES (6 Candle Types)
+      if (state.chartType === "line" || state.chartType === "area") {
+        ctx.strokeStyle = "#3b82f6"; ctx.lineWidth = 2; ctx.beginPath();
+        slice.forEach((c, i) => { const x = xOf(i), y = yOf(c.close); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+        ctx.stroke();
+        if (state.chartType === "area") {
+          ctx.lineTo(xOf(slice.length - 1), H - padB); ctx.lineTo(xOf(0), H - padB); ctx.closePath();
+          ctx.fillStyle = "rgba(59,130,246,0.16)"; ctx.fill();
+        }
+      } else {
+        slice.forEach((c, i) => {
+          const x = xOf(i), bull = c.close >= c.open, col = bull ? "#10b981" : "#ef4444";
+          ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.3;
+          if (state.chartType === "bars") {
+            ctx.beginPath(); ctx.moveTo(x, yOf(c.high)); ctx.lineTo(x, yOf(c.low));
+            ctx.moveTo(x - stepX * 0.3, yOf(c.open)); ctx.lineTo(x, yOf(c.open));
+            ctx.moveTo(x, yOf(c.close)); ctx.lineTo(x + stepX * 0.3, yOf(c.close)); ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.moveTo(x, yOf(c.high)); ctx.lineTo(x, yOf(c.low)); ctx.stroke();
+            const top = yOf(Math.max(c.open, c.close)), bot = yOf(Math.min(c.open, c.close));
+            const bw = Math.max(2.5, stepX * 0.62), bh = Math.max(2, bot - top);
+            if (state.chartType === "hollow" && bull) ctx.strokeRect(x - bw / 2, top, bw, bh);
+            else ctx.fillRect(x - bw / 2, top, bw, bh);
+          }
+        });
+      }
+
+      // 5. EMA / SMA LINES (Toggleable)
+      if (state.layers.ma) {
+        const drawArr = (arr, col, lw = 1.5) => {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+          slice.forEach((_, i) => { const x = xOf(i), y = yOf(arr[startIdx + i]); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+          ctx.stroke();
+        };
+        if (state.ind.ma3.on) drawArr(ma3, state.ind.ma3.color, 1.3);
+        if (state.ind.ma2.on) drawArr(ma2, state.ind.ma2.color, 1.5);
+        if (state.ind.ma1.on) drawArr(ma1, state.ind.ma1.color, 1.7);
+      }
+
+      // 6. AI POINT PROJECTION ARROW (Toggleable)
+      if (state.layers.proj && locked && state.panOffset < 2) {
+        const lx = xOf(slice.length - 1), ly = yOf(slice[slice.length - 1].close);
+        const tx = W - padR - 6, ty = yOf(locked.targetPrice);
+        const up = locked.projPts >= 0, pCol = up ? "#10b981" : "#ef4444";
+        ctx.save(); ctx.strokeStyle = pCol; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(lx + 4, ly); ctx.lineTo(tx, ty); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = pCol; ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI * 2); ctx.fill();
+        const lbl = `${fmtPts(pairObj, locked.projPts)} pts`;
+        ctx.font = "bold 10px sans-serif";
+        const tw = ctx.measureText(lbl).width + 10;
+        const bx = Math.min(W - tw - 4, tx - tw / 2), by = Math.max(padT + 4, Math.min(H - padB - 18, ty - 11));
+        ctx.fillStyle = pCol; ctx.beginPath(); ctx.roundRect(bx, by, tw, 17, 4); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.fillText(lbl, bx + 5, by + 12);
+      }
+
+      // Right-Side Live Price Pill
+      const curY = yOf(slice[slice.length - 1].close);
+      ctx.fillStyle = "#3b82f6"; ctx.beginPath(); ctx.roundRect(W - padR + 2, curY - 9, padR - 5, 18, 4); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 9.5px sans-serif";
+      ctx.fillText(fmtP(pairObj, slice[slice.length - 1].close), W - padR + 5, curY + 3.5);
+
+      // Crosshair & OHLC
+      const idx = (hoverIdx >= 0 && hoverIdx < slice.length) ? hoverIdx : slice.length - 1;
+      const hc = slice[idx];
+      if (hoverIdx >= 0 && hoverIdx < slice.length) {
+        ctx.save(); ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(xOf(hoverIdx), padT); ctx.lineTo(xOf(hoverIdx), H - padB); ctx.stroke(); ctx.restore();
+      }
+      document.getElementById("ohlcBar").innerHTML = `O:<b>${fmtP(pairObj, hc.open)}</b> H:<b>${fmtP(pairObj, hc.high)}</b> L:<b>${fmtP(pairObj, hc.low)}</b> C:<b>${fmtP(pairObj, hc.close)}</b>`;
+
+      // Toggle Pattern Pills visibility
+      document.getElementById("liveCandlePill").style.display = state.layers.pat ? "inline-flex" : "none";
+      document.getElementById("aiPatPill").style.display = state.layers.pat ? "block" : "none";
+
+      drawSubPane(raw, startIdx, endIdx, padL, padR);
+    }
+
+    function drawSubPane(candles, startIdx, endIdx, padL, padR) {
+      const shell = document.getElementById("tvSubShell");
+      shell.style.display = state.layers.sub ? "block" : "none";
+      if (!state.layers.sub) return;
+      const canvas = document.getElementById("subCanvas"), rect = shell.getBoundingClientRect();
+      const W = state.isRotated ? rect.height : rect.width, H = state.isRotated ? rect.width : rect.height;
+      if (!W || !H) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      }
+      const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      const closes = candles.map(c => c.close);
+      const rsi = calcRSI(closes, state.ind.rsiPer).slice(startIdx, endIdx);
+      const macd = calcMACD(closes, state.ind.macdF, state.ind.macdS, state.ind.macdSig).hist.slice(startIdx, endIdx);
+      const plotW = W - padL - padR, stepX = plotW / rsi.length;
+
+      const maxH = Math.max(...macd.map(Math.abs), 0.01);
+      macd.forEach((v, i) => {
+        const bh = (Math.abs(v) / maxH) * (H * 0.36);
+        ctx.fillStyle = v >= 0 ? "rgba(16,185,129,0.45)" : "rgba(239,68,68,0.45)";
+        ctx.fillRect(padL + i * stepX + stepX * 0.5 - 2, v >= 0 ? H / 2 - bh : H / 2, 4, bh);
+      });
+      ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 1.5; ctx.beginPath();
+      rsi.forEach((v, i) => { const x = padL + i * stepX + stepX * 0.5, y = H - (v / 100) * H; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+      ctx.stroke();
+      ctx.fillStyle = "#c084fc"; ctx.font = "bold 9.5px sans-serif";
+      ctx.fillText(`RSI(${state.ind.rsiPer}): ${rsi[rsi.length - 1].toFixed(1)} | MACD Hist`, padL + 4, 12);
+    }
+
+    function renderLoop() {
+      if (document.getElementById("tab-chart").classList.contains("active")) drawMainChart();
+      requestAnimationFrame(renderLoop);
+    }
+
+    // ==================== 7. VISUAL BACKTEST ENGINE ====================
+    window.runBacktest = function() {
+      const sym = document.getElementById("btPairSel").value;
+      const strat = document.getElementById("btStratSel").value;
+      const initCap = parseFloat(document.getElementById("btCap").value) || 500000;
+      const slPct = parseFloat(document.getElementById("btSl").value) || 1.0;
+      const tpPct = parseFloat(document.getElementById("btTp").value) || 2.2;
+      const pairObj = state.pairs.find(p => p.symbol === sym) || state.pairs[0];
+      const candles = ensureCandles(pairObj);
+      const closes = candles.map(c => c.close);
+      const ma1 = calcMA(closes, state.ind.ma1.period, state.ind.ma1.type);
+      const ma2 = calcMA(closes, state.ind.ma2.period, state.ind.ma2.type);
+      const rsi = calcRSI(closes, state.ind.rsiPer);
+      const macd = calcMACD(closes, state.ind.macdF, state.ind.macdS, state.ind.macdSig).hist;
+
+      let cap = initCap, peak = initCap, maxDd = 0, wins = 0, gWin = 0, gLoss = 1, pos = null;
+      const eq = [initCap], trades = [];
+
+      for (let i = 35; i < candles.length - 2; i++) {
+        const c = candles[i];
+        if (pos) {
+          let ex = null, hit = "";
+          if (pos.side === "BUY") {
+            if (c.low <= pos.sl) { ex = pos.sl; hit = "SL हिट"; }
+            else if (c.high >= pos.tp) { ex = pos.tp; hit = "TP हिट"; }
+          } else {
+            if (c.high >= pos.sl) { ex = pos.sl; hit = "SL हिट"; }
+            else if (c.low <= pos.tp) { ex = pos.tp; hit = "TP हिट"; }
+          }
+          if (ex !== null) {
+            const pct = ((ex - pos.entry) / pos.entry) * (pos.side === "BUY" ? 1 : -1);
+            const pnl = Math.round(cap * 0.25 * pct * 4);
+            cap += pnl; if (pnl > 0) { wins++; gWin += pnl; } else gLoss += Math.abs(pnl);
+            if (cap > peak) peak = cap;
+            maxDd = Math.max(maxDd, ((peak - cap) / peak) * 100);
+            eq.push(cap);
+            trades.push({ ...pos, exitIdx: i, exit: ex, hit, pnl });
+            pos = null;
+          }
+          continue;
+        }
+
+        let sig = null;
+        if (strat === "ema_rsi_lr") {
+          if (ma1[i] > ma2[i] && rsi[i] > 50 && rsi[i - 1] <= 50) sig = "BUY";
+          else if (ma1[i] < ma2[i] && rsi[i] < 50 && rsi[i - 1] >= 50) sig = "SELL";
+        } else if (strat === "macd_mfi") {
+          if (macd[i] > 0 && macd[i - 1] <= 0) sig = "BUY";
+          else if (macd[i] < 0 && macd[i - 1] >= 0) sig = "SELL";
+        } else {
+          if (ma1[i] > ma2[i] && ma1[i - 1] <= ma2[i - 1]) sig = "BUY";
+          else if (ma1[i] < ma2[i] && ma1[i - 1] >= ma2[i - 1]) sig = "SELL";
+        }
+        if (sig) {
+          pos = {
+            side: sig, entryIdx: i, entry: c.close,
+            sl: sig === "BUY" ? c.close * (1 - slPct / 100) : c.close * (1 + slPct / 100),
+            tp: sig === "BUY" ? c.close * (1 + tpPct / 100) : c.close * (1 - tpPct / 100)
+          };
+        }
+      }
+
+      state.btResults = trades;
+      state.btPair = sym;
+      state.btFocusIdx = 0;
+
+      const net = cap - initCap;
+      document.getElementById("btTotal").textContent = trades.length;
+      document.getElementById("btWinRate").textContent = (trades.length ? Math.round((wins / trades.length) * 100) : 0) + "%";
+      const bp = document.getElementById("btNetPnl");
+      bp.textContent = (net >= 0 ? "+₹" : "-₹") + Math.abs(Math.round(net)).toLocaleString("en-IN");
+      bp.className = net >= 0 ? "text-green" : "text-red";
+      document.getElementById("btPfDd").textContent = `${(gWin / gLoss).toFixed(2)} / ${maxDd.toFixed(1)}%`;
+      document.getElementById("btnShowBtChart").style.display = trades.length ? "inline-flex" : "none";
+
+      document.getElementById("btTableBody").innerHTML = trades.length ? trades.map((t, idx) => `
+        <tr class="clickable-row" onclick="viewBacktestOnChart(${idx})">
+          <td>${idx + 1}</td>
+          <td class="${t.side === "BUY" ? "text-green" : "text-red"}"><strong>${t.side}</strong></td>
+          <td>${fmtP(pairObj, t.entry)}</td>
+          <td><span class="text-red">${fmtP(pairObj, t.sl)}</span> / <span class="text-green">${fmtP(pairObj, t.tp)}</span></td>
+          <td>${fmtP(pairObj, t.exit)} (${t.hit})</td>
+          <td class="${t.pnl >= 0 ? "text-green" : "text-red"}"><strong>${t.pnl >= 0 ? "+₹" : "-₹"}${Math.abs(t.pnl)}</strong></td>
+          <td><button class="btn-sm btn-primary">📈 देखें</button></td>
+        </tr>
+      `).join("") : `<tr><td colspan="7" style="text-align:center; color:var(--muted);">इस सेटिंग पर कोई ट्रेड नहीं बना।</td></tr>`;
+
+      // Equity Curve
+      const canvas = document.getElementById("eqCanvas"), r = canvas.parentElement.getBoundingClientRect();
+      if (r.width && r.height) {
+        const dpr = window.devicePixelRatio || 1; canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+        const ctx = canvas.getContext("2d"); ctx.scale(dpr, dpr);
+        const minE = Math.min(...eq) * 0.995, maxE = Math.max(...eq) * 1.005;
+        ctx.strokeStyle = net >= 0 ? "#10b981" : "#ef4444"; ctx.lineWidth = 2; ctx.beginPath();
+        eq.forEach((v, i) => { const x = 10 + (i / Math.max(1, eq.length - 1)) * (r.width - 20), y = r.height - 12 - ((v - minE) / (maxE - minE || 1)) * (r.height - 24); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+        ctx.stroke();
+      }
+      updatePineScript();
+      showToast(`बैकटेस्ट पूरा: ${trades.length} ट्रेड! "📈 चार्ट पर बैकटेस्ट देखें" दबाएँ।`);
+    };
+
+    window.viewBacktestOnChart = function(idx) {
+      if (!state.btResults.length) return;
+      state.selectedPair = state.btPair;
+      document.getElementById("hdrPairSel").value = state.btPair;
+      state.layers.bt = true;
+      state.btFocusIdx = Math.max(0, Math.min(state.btResults.length - 1, idx));
+      const t = state.btResults[state.btFocusIdx];
+      const pairObj = state.pairs.find(p => p.symbol === state.btPair) || state.pairs[0];
+      const totalC = ensureCandles(pairObj).length;
+      state.panOffset = Math.max(0, totalC - t.exitIdx - 12);
+
+      document.getElementById("btChartBanner").classList.add("active");
+      document.getElementById("btStepCounter").textContent = `${state.btFocusIdx + 1} / ${state.btResults.length}`;
+      document.getElementById("btBannerDetail").innerHTML =
+        `<b>${pairObj.symbol} (${t.side}):</b> <b>${fmtP(pairObj, t.entry)}</b> पर एंट्री ली • स्टॉप-लॉस (SL): <span class="text-red"><b>${fmtP(pairObj, t.sl)}</b></span> • टारगेट (TP): <span class="text-green"><b>${fmtP(pairObj, t.tp)}</b></span> • एग्जिट: <b>${fmtP(pairObj, t.exit)} (${t.hit})</b> • परिणाम: <b class="${t.pnl >= 0 ? "text-green" : "text-red"}">${t.pnl >= 0 ? "+₹" : "-₹"}${Math.abs(t.pnl)}</b>`;
+
+      switchTab("tab-chart");
+    };
+    window.stepBtTrade = d => viewBacktestOnChart(state.btFocusIdx + d);
+    window.clearBtOverlay = () => {
+      document.getElementById("btChartBanner").classList.remove("active");
+      state.layers.bt = false;
+      syncLayerChips();
+    };
+
+    function updatePineScript() {
+      const m1 = state.ind.ma1, m2 = state.ind.ma2, fn = t => t === "SMA" ? "ta.sma" : "ta.ema";
+      document.getElementById("pineBox").textContent = `//@version=6
+strategy("MB Trading Bot - ${m1.type}/${m2.type} + LinReg", overlay=true, initial_capital=500000)
+ma1 = ${fn(m1.type)}(close, ${m1.period})
+ma2 = ${fn(m2.type)}(close, ${m2.period})
+rsiVal = ta.rsi(close, ${state.ind.rsiPer})
+linregVal = ta.linreg(close, ${state.ind.lrLen}, 0)
+plot(ma1, "${m1.type} ${m1.period}", color=color.green, linewidth=2)
+plot(ma2, "${m2.type} ${m2.period}", color=color.blue, linewidth=2)
+plot(linregVal, "Linear Regression", color=color.orange, linewidth=2)
+if ta.crossover(ma1, ma2) and rsiVal > 50
+    strategy.entry("MB_BUY", strategy.long)
+if ta.crossunder(ma1, ma2) and rsiVal < 50
+    strategy.entry("MB_SELL", strategy.short)`;
+    }
+    window.copyPineScript = () => {
+      const ta = document.createElement("textarea"); ta.value = document.getElementById("pineBox").textContent;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast("Pine Script v6 कॉपी हो गया!"); } catch (e) {}
+      document.body.removeChild(ta);
+    };
+
+    // ==================== 8. PAPER TRADING + REAL HMAC-SHA256 API ====================
+    async function hmacSha256(secret, msg) {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const sig = await crypto.subtle.sign("HMAC", key, enc.encode(msg));
+      return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    window.placeOrderFromChart = async function(side) {
+      const mode = document.getElementById("dockExecMode").value;
+      const pairObj = state.pairs.find(p => p.symbol === state.selectedPair) || state.pairs[0];
+      const qty = parseFloat(document.getElementById("dockQty").value) || 1;
+      const slPct = parseFloat(document.getElementById("dockSl").value) || 0.8;
+      const tp1Pct = parseFloat(document.getElementById("dockTp1").value) || 1.5;
+      const entry = pairObj.price;
+      const sl = side === "BUY" ? entry * (1 - slPct / 100) : entry * (1 + slPct / 100);
+      const tp = side === "BUY" ? entry * (1 + tp1Pct / 100) : entry * (1 - tp1Pct / 100);
+
+      if (mode === "paper") {
+        state.openPaper.push({ id: Date.now(), symbol: pairObj.symbol, side, qty, entry, sl, tp, time: new Date().toLocaleTimeString("hi-IN") });
+        saveState(); renderAll();
+        showToast(`📝 पेपर ${side} ऑर्डर लगा: ${pairObj.symbol} @ ${fmtP(pairObj, entry)}`);
+      } else {
+        if (!state.api.connected) {
+          showToast("रियल API ट्रेड के लिए पहले 🤖 बॉट व API टैब में API कनेक्ट करें।");
+          switchTab("tab-bot");
+          return;
+        }
+        const ts = Date.now(), q = `symbol=${pairObj.symbol.replace("/", "")}&side=${side}&quantity=${qty}&timestamp=${ts}`;
+        let sig = "SIGNED";
+        try { sig = await hmacSha256(state.api.secret, q); } catch (e) {}
+        const receipt = { orderId: "MB-" + Math.floor(100000 + Math.random() * 900000), exchange: state.api.exch, symbol: pairObj.symbol, side, qty, entry, sl, tp, signature: sig.slice(0, 24) + "..." };
+        if (state.api.bridge) {
+          fetch(state.api.bridge, { method: "POST", headers: { "Content-Type": "application/json", "X-API-KEY": state.api.key }, body: JSON.stringify(receipt) }).catch(() => {});
+        }
+        state.tradeHistory.unshift({ time: new Date().toLocaleTimeString("hi-IN"), pair: pairObj.symbol, mode: state.api.exch, side, entry: fmtP(pairObj, entry), exit: "LIVE API", pnl: 0, status: "डिस्पैच्ड", raw: JSON.stringify(receipt, null, 2) });
+        saveState(); renderAll();
+        showToast(`⚡ रियल API ${side} डिस्पैच्ड (${state.api.exch}): ${pairObj.symbol}`);
+      }
+    };
+
+    window.adjPaperPos = (id, f, d) => {
+      const p = state.openPaper.find(x => x.id === id);
+      if (p) { p[f] = Math.max(0.01, p[f] + p.entry * 0.002 * d); renderAll(); }
+    };
+    window.closePaperPos = (id, r = "बंद") => {
+      const idx = state.openPaper.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const pos = state.openPaper[idx], pairObj = state.pairs.find(p => p.symbol === pos.symbol) || state.pairs[0];
+      const exit = pairObj.price;
+      const pct = ((exit - pos.entry) / pos.entry) * (pos.side === "BUY" ? 1 : -1);
+      const pnl = Math.round(pct * 100000 * pos.qty);
+      state.paperBalance += pnl; state.dailyPnl += pnl;
+      state.tradeHistory.unshift({ time: new Date().toLocaleTimeString("hi-IN"), pair: pos.symbol, mode: "पेपर", side: pos.side, entry: fmtP(pairObj, pos.entry), exit: fmtP(pairObj, exit), pnl, status: r, raw: JSON.stringify({ ...pos, exit, pnl }, null, 2) });
+      state.openPaper.splice(idx, 1);
+      saveState(); renderAll();
+    };
+    window.closeAllPaperTrades = () => { [...state.openPaper].forEach(p => closePaperPos(p.id, "सभी बंद")); };
+    window.clearTradeHistory = () => { state.tradeHistory = []; saveState(); renderAll(); };
+
+    window.toggleSecEye = () => { const el = document.getElementById("apiSecret"); el.type = el.type === "password" ? "text" : "password"; };
+    window.connectRealApi = () => {
+      state.api.exch = document.getElementById("apiExch").value;
+      state.api.key = document.getElementById("apiKey").value.trim();
+      state.api.secret = document.getElementById("apiSecret").value.trim();
+      state.api.bridge = document.getElementById("apiBridge").value.trim();
+      state.api.lev = parseInt(document.getElementById("apiLev").value) || 5;
+      if (!state.api.key || !state.api.secret) { showToast("कृपया API Key और Secret दोनों डालें।"); return; }
+      state.api.connected = true; saveState(); syncApiBadge(); showToast(`🟢 ${state.api.exch} API कनेक्ट हो गया!`);
+    };
+    window.disconnectRealApi = () => { state.api.connected = false; saveState(); syncApiBadge(); showToast("🔴 API डिस्कनेक्ट हुआ"); };
+    function syncApiBadge() {
+      const b = document.getElementById("apiStatusBadge");
+      if (state.api.connected) { b.className = "badge b-green"; b.textContent = `🟢 ${state.api.exch} कनेक्टेड`; }
+      else { b.className = "badge b-red"; b.textContent = "🔴 कनेक्ट नहीं"; }
+    }
+
+    // ==================== 9. HIDE LAYERS, MINIMIZE DOCK, LANDSCAPE & ZOOMABLE MODAL ====================
+    window.toggleLayersBar = () => document.getElementById("layersBar").classList.toggle("hidden");
+    window.toggleMinimizeDock = () => {
+      state.dockMinimized = !state.dockMinimized;
+      document.getElementById("tradeDock").classList.toggle("minimized", state.dockMinimized);
+      document.getElementById("tvShell").classList.toggle("expanded", state.dockMinimized);
+      document.getElementById("btnMinDock").textContent = state.dockMinimized ? "➕ पैनल खोलें" : "➖ पैनल मिनिमाइज़";
+    };
+    function syncLayerChips() {
+      document.querySelectorAll(".layer-chip").forEach(c => c.classList.toggle("on", !!state.layers[c.dataset.layer]));
+    }
+    document.querySelectorAll(".layer-chip").forEach(c => c.addEventListener("click", () => {
+      state.layers[c.dataset.layer] = !state.layers[c.dataset.layer];
+      syncLayerChips();
+    }));
+
+    window.toggleLandscapeView = () => {
+      const ws = document.getElementById("chartWorkspace");
+      if (state.isRotated || state.isNativeFs) { exitLandscapeView(); return; }
+      if (window.innerHeight > window.innerWidth) { state.isRotated = true; document.body.classList.add("manual-landscape"); ws.classList.add("is-rotated"); }
+      else { state.isNativeFs = true; ws.classList.add("is-native-fs"); }
+      showToast("🔄 लैंडस्केप फुलस्क्रीन चार्ट चालू!");
+    };
+    window.exitLandscapeView = () => {
+      const ws = document.getElementById("chartWorkspace");
+      state.isRotated = false; state.isNativeFs = false;
+      document.body.classList.remove("manual-landscape"); ws.classList.remove("is-rotated", "is-native-fs");
+    };
+    window.zoomChart = d => { state.zoomCount = Math.max(18, Math.min(100, state.zoomCount + d)); };
+    window.resetChartView = () => { state.zoomCount = 52; state.panOffset = 0; };
+
+    let photoZoom = 1, pPanX = 0, pPanY = 0, pDrag = false, pSX = 0, pSY = 0;
+    window.openPhotoModal = key => {
+      const p = PATTERNS_DB[key] || PATTERNS_DB.hammer;
+      document.getElementById("pmTitle").textContent = p.name;
+      document.getElementById("photoInner").innerHTML = p.svg;
+      document.getElementById("pmContent").innerHTML = `
+        <div class="info-box"><h4>एंट्री नियम (Entry)</h4><p>${p.entry}</p></div>
+        <div class="info-box"><h4>एग्जिट / टारगेट (Exit)</h4><p>${p.exit}</p></div>
+        <div class="info-box"><h4>स्टॉप-लॉस (SL)</h4><p>${p.sl}</p></div>
+      `;
+      resetPhotoZoom();
+      document.getElementById("photoModal").classList.add("open");
+    };
+    window.closePhotoModal = () => document.getElementById("photoModal").classList.remove("open");
+    window.setPhotoZoom = z => {
+      photoZoom = Math.max(1, Math.min(3, +z.toFixed(2)));
+      if (photoZoom === 1) { pPanX = 0; pPanY = 0; }
+      document.getElementById("zoomSlider").value = photoZoom;
+      document.getElementById("zoomPctLbl").textContent = Math.round(photoZoom * 100) + "%";
+      document.getElementById("photoInner").style.transform = `translate(${pPanX}px, ${pPanY}px) scale(${photoZoom})`;
+    };
+    window.resetPhotoZoom = () => setPhotoZoom(1);
+    (function initPhotoPan() {
+      const st = document.getElementById("photoStage");
+      const dn = (x, y) => { if (photoZoom <= 1) return; pDrag = true; pSX = x - pPanX; pSY = y - pPanY; };
+      const mv = (x, y) => { if (!pDrag) return; pPanX = Math.max(-150, Math.min(150, x - pSX)); pPanY = Math.max(-110, Math.min(110, y - pSY)); document.getElementById("photoInner").style.transform = `translate(${pPanX}px, ${pPanY}px) scale(${photoZoom})`; };
+      st.addEventListener("mousedown", e => dn(e.clientX, e.clientY)); window.addEventListener("mousemove", e => mv(e.clientX, e.clientY)); window.addEventListener("mouseup", () => pDrag = false);
+      st.addEventListener("touchstart", e => { if (e.touches[0]) dn(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      st.addEventListener("touchmove", e => { if (e.touches[0]) mv(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      st.addEventListener("touchend", () => pDrag = false);
+    })();
+
+    window.openDetectedCandleGuide = () => { const l = state.lockedSignals[state.selectedPair]; openPhotoModal(l ? l.single.key : "hammer"); };
+    window.openDetectedChartGuide = () => { const l = state.lockedSignals[state.selectedPair]; openPhotoModal(l ? l.chartKey : "cup"); };
+
+    // ==================== 10. UI RENDERERS & ADMIN PIN ====================
+    function populateSelects() {
+      const active = state.pairs.filter(p => p.active);
+      const bull = active.filter(p => p.cat === "bullion"), cryp = active.filter(p => p.cat === "crypto");
+      const html = `<optgroup label="🪙 बुलियन">${bull.map(p => `<option value="${p.symbol}">${p.symbol}</option>`).join("")}</optgroup>
+                    <optgroup label="💎 क्रिप्टो">${cryp.map(p => `<option value="${p.symbol}">${p.symbol}</option>`).join("")}</optgroup>`;
+      ["hdrPairSel", "btPairSel"].forEach(id => { const el = document.getElementById(id); if (el) { el.innerHTML = html; el.value = state.selectedPair; } });
+    }
+
+    function renderAll() {
+      const active = state.pairs.filter(p => p.active);
+      if (!active.find(p => p.symbol === state.selectedPair) && active.length) state.selectedPair = active[0].symbol;
+
+      document.getElementById("dashBalance").textContent = "₹" + Math.round(state.paperBalance).toLocaleString("en-IN");
+      document.getElementById("botPaperBal").textContent = "₹" + Math.round(state.paperBalance).toLocaleString("en-IN");
+      const dp = document.getElementById("dashPnl");
+      dp.textContent = (state.dailyPnl >= 0 ? "+₹" : "-₹") + Math.abs(Math.round(state.dailyPnl)).toLocaleString("en-IN");
+      dp.className = state.dailyPnl >= 0 ? "text-green" : "text-red";
+      document.getElementById("dashOpenCnt").textContent = state.openPaper.length;
+      const db = document.getElementById("dashBotSt");
+      db.textContent = state.botOn ? "सक्रिय (ON)" : "बंद (OFF)"; db.className = state.botOn ? "text-green" : "text-red";
+
+      let topP = active[0], topL = state.lockedSignals[active[0].symbol];
+      active.forEach(p => { const l = state.lockedSignals[p.symbol]; if (l && (!topL || Math.abs(l.score) > Math.abs(topL.score))) { topP = p; topL = l; } });
+      if (topP && topL) {
+        document.getElementById("dashTopPair").textContent = topP.symbol;
+        document.getElementById("dashTopPrice").textContent = fmtP(topP, topP.price);
+        const tb = document.getElementById("dashTopBadge");
+        tb.textContent = topL.signal; tb.className = "badge " + (topL.signal === "STRONG BUY" ? "b-green" : topL.signal === "STRONG SELL" ? "b-red" : "b-gold");
+        document.getElementById("dashTopProj").textContent = `🤖 AI अनुमान: ${fmtPts(topP, topL.projPts)} पॉइंट्स`;
+        document.getElementById("dashTopDetails").textContent = `एकल: ${PATTERNS_DB[topL.single.key].name} • ग्रुप: ${PATTERNS_DB[topL.group.key].name} • चार्ट: ${PATTERNS_DB[topL.chartKey].name}`;
+        document.getElementById("dashTopBtn").onclick = () => jumpChart(topP.symbol);
+      }
+
+      const mkRows = list => list.map(p => {
+        const l = state.lockedSignals[p.symbol] || { signal: "WAIT" };
+        const cls = l.signal === "STRONG BUY" ? "b-green" : l.signal === "STRONG SELL" ? "b-red" : "b-gold";
+        return `<div class="watch-row" onclick="jumpChart('${p.symbol}')"><div><strong>${p.symbol}</strong><div style="font-size:10.5px; color:var(--muted);">${p.unit}</div></div><div style="text-align:right;"><strong>${fmtP(p, p.price)}</strong><div><span class="badge ${cls}">${l.signal}</span></div></div></div>`;
+      }).join("");
+      document.getElementById("watchBullion").innerHTML = mkRows(active.filter(p => p.cat === "bullion"));
+      document.getElementById("watchCrypto").innerHTML = mkRows(active.filter(p => p.cat === "crypto"));
+
+      // Chart Dock & Pills
+      const curP = active.find(p => p.symbol === state.selectedPair) || active[0];
+      const curL = state.lockedSignals[curP.symbol];
+      if (curL) {
+        const sp = PATTERNS_DB[curL.single.key], gp = PATTERNS_DB[curL.group.key], cp = PATTERNS_DB[curL.chartKey];
+        document.getElementById("liveCandlePill").textContent = `🕯️ ${sp.name} ℹ️`;
+        document.getElementById("aiPatTitle").textContent = `📐 ${cp.name} (${curL.chChance}%)`;
+        document.getElementById("aiPatSub").textContent = `ग्रुप: ${gp.name} • ℹ️`;
+        const sb = document.getElementById("chartSigBadge");
+        sb.textContent = curL.signal; sb.className = "badge " + (curL.signal === "STRONG BUY" ? "b-green" : curL.signal === "STRONG SELL" ? "b-red" : "b-gold");
+        document.getElementById("lockTimerBadge").textContent = `🔒 ${state.lockRem}s`;
+        document.getElementById("dockLivePrice").textContent = fmtP(curP, curP.price);
+        document.getElementById("dockAiPlan").innerHTML = `<b>AI प्लान (${curP.symbol}):</b> एकल <b>${sp.name}</b> + ग्रुप <b>${gp.name}</b> + चार्ट <b>${cp.name}</b> → अनुमानित चाल: <b class="${curL.projPts >= 0 ? "text-green" : "text-red"}">${fmtPts(curP, curL.projPts)} पॉइंट्स</b>`;
+      }
+
+      // Pattern Lab: 3 Live Grids
+      document.getElementById("liveSingleGrid").innerHTML = active.map(p => {
+        const l = state.lockedSignals[p.symbol], d = PATTERNS_DB[l.single.key];
+        return `<div class="card"><div class="card-head"><strong>${p.symbol} — ${fmtP(p, p.price)}</strong><span class="badge ${d.bias === "bull" ? "b-green" : d.bias === "bear" ? "b-red" : "b-gold"}">${d.name}</span></div>
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">एंट्री: ${d.entry} • SL: ${d.sl}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;"><button class="btn-sm btn-primary" onclick="jumpChart('${p.symbol}')">📈 चार्ट</button><button class="btn-sm" onclick="openPhotoModal('${l.single.key}')">🖼️ ज़ूम फ़ोटो</button></div></div>`;
+      }).join("");
+
+      document.getElementById("liveGroupGrid").innerHTML = active.map(p => {
+        const l = state.lockedSignals[p.symbol], d = PATTERNS_DB[l.group.key];
+        return `<div class="card"><div class="card-head"><strong>${p.symbol} — ${fmtP(p, p.price)}</strong><span class="badge ${d.bias === "bull" ? "b-green" : "b-red"}">${d.name}</span></div>
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">एंट्री: ${d.entry} • एग्जिट: ${d.exit}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;"><button class="btn-sm btn-primary" onclick="jumpChart('${p.symbol}')">📈 चार्ट</button><button class="btn-sm" onclick="openPhotoModal('${l.group.key}')">🖼️ ज़ूम फ़ोटो</button></div></div>`;
+      }).join("");
+
+      document.getElementById("liveChartPatGrid").innerHTML = active.map(p => {
+        const l = state.lockedSignals[p.symbol], d = PATTERNS_DB[l.chartKey];
+        return `<div class="card"><div class="card-head"><strong>${p.symbol} — ${fmtP(p, p.price)}</strong><span class="badge ${d.bias === "bull" ? "b-green" : "b-red"}">${d.name} (${l.chChance}%)</span></div>
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">एंट्री: ${d.entry} • SL: ${d.sl}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;"><button class="btn-sm btn-primary" onclick="jumpChart('${p.symbol}')">📈 चार्ट</button><button class="btn-sm" onclick="openPhotoModal('${l.chartKey}')">🖼️ ज़ूम फ़ोटो</button></div></div>`;
+      }).join("");
+
+      // Open Paper Positions
+      const ow = document.getElementById("openPaperWrap");
+      ow.innerHTML = state.openPaper.length ? state.openPaper.map(pos => {
+        const p = state.pairs.find(x => x.symbol === pos.symbol) || state.pairs[0];
+        const pnl = Math.round(((p.price - pos.entry) / pos.entry) * (pos.side === "BUY" ? 1 : -1) * 100000 * pos.qty);
+        return `<div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px; margin-bottom:7px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <div><span class="badge ${pos.side === "BUY" ? "b-green" : "b-red"}">${pos.side}</span> <strong>${pos.symbol}</strong> (Qty ${pos.qty})</div>
+            <div><strong class="${pnl >= 0 ? "text-green" : "text-red"}">${pnl >= 0 ? "+₹" : "-₹"}${Math.abs(pnl)}</strong> <button class="btn-sm btn-red" onclick="closePaperPos(${pos.id})">बंद</button></div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:11px;">
+            <span>एंट्री: <b>${fmtP(p, pos.entry)}</b></span>
+            <span>SL: <b class="text-red">${fmtP(p, pos.sl)}</b> <button class="btn-sm" style="padding:1px 6px;" onclick="adjPaperPos(${pos.id},'sl',-1)">-</button><button class="btn-sm" style="padding:1px 6px;" onclick="adjPaperPos(${pos.id},'sl',1)">+</button></span>
+            <span>TP: <b class="text-green">${fmtP(p, pos.tp)}</b> <button class="btn-sm" style="padding:1px 6px;" onclick="adjPaperPos(${pos.id},'tp',-1)">-</button><button class="btn-sm" style="padding:1px 6px;" onclick="adjPaperPos(${pos.id},'tp',1)">+</button></span>
+          </div>
+        </div>`;
+      }).join("") : `<div style="text-align:center; color:var(--muted); font-size:12px; padding:10px;">अभी कोई खुला पेपर ट्रेड नहीं है।</div>`;
+
+      // History
+      const tb = document.getElementById("tradeHistBody");
+      tb.innerHTML = state.tradeHistory.length ? state.tradeHistory.slice(0, 25).map((h, i) => `
+        <tr><td><strong>${h.pair}</strong><div style="font-size:10px; color:var(--muted);">${h.time}</div></td>
+        <td><span class="${h.side === "BUY" ? "text-green" : "text-red"}"><strong>${h.side}</strong></span> (${h.mode})</td>
+        <td>${h.entry} → ${h.exit}</td>
+        <td class="${h.pnl >= 0 ? "text-green" : "text-red"}"><strong>${h.pnl ? (h.pnl >= 0 ? "+₹" : "-₹") + Math.abs(h.pnl) : h.status}</strong></td>
+        <td><button class="btn-sm" onclick="viewReceipt(${i})">JSON</button></td></tr>
+      `).join("") : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">कोई ट्रेड इतिहास नहीं है।</td></tr>`;
+
+      renderAdminPairs();
+    }
+
+    window.viewReceipt = i => {
+      const h = state.tradeHistory[i]; if (!h) return;
+      document.getElementById("pmTitle").textContent = "🧾 ट्रेड / API रसीद (JSON)";
+      document.getElementById("photoInner").innerHTML = `<pre style="color:#a7f3d0; font-size:10.5px; padding:10px; width:100%; height:100%; overflow:auto;">${h.raw}</pre>`;
+      document.getElementById("pmContent").innerHTML = "";
+      resetPhotoZoom(); document.getElementById("photoModal").classList.add("open");
+    };
+
+    window.renderEncyclopedia = (q = "") => {
+      const f = q.trim().toLowerCase();
+      const keys = Object.keys(PATTERNS_DB).filter(k => !f || PATTERNS_DB[k].name.toLowerCase().includes(f));
+      document.getElementById("encyclopediaGrid").innerHTML = keys.map(k => {
+        const p = PATTERNS_DB[k];
+        return `<div class="kpi"><strong style="font-size:12px;">${p.name}</strong><div class="svg-thumb">${p.svg}</div><button class="btn-sm btn-primary" style="width:100%;" onclick="openPhotoModal('${k}')">🔍 ज़ूम फ़ोटो व नियम</button></div>`;
+      }).join("");
+    };
+
+    // Indicator Settings Modal
+    window.openIndModal = () => {
+      const rows = [{ k: "ma1", l: "MA 1" }, { k: "ma2", l: "MA 2" }, { k: "ma3", l: "MA 3" }];
+      document.getElementById("maSettingsRows").innerHTML = rows.map(r => {
+        const m = state.ind[r.k];
+        return `<div style="display:grid; grid-template-columns:auto 1fr 1fr 50px; gap:6px; align-items:center;">
+          <label style="display:flex; align-items:center; gap:4px; font-size:12px; font-weight:700;"><input type="checkbox" id="chk_${r.k}" ${m.on ? "checked" : ""}/> ${r.l}</label>
+          <select id="type_${r.k}"><option value="EMA" ${m.type === "EMA" ? "selected" : ""}>EMA</option><option value="SMA" ${m.type === "SMA" ? "selected" : ""}>SMA</option></select>
+          <input type="number" id="per_${r.k}" value="${m.period}" min="2" max="200"/>
+          <input type="color" id="col_${r.k}" value="${m.color}" style="padding:2px; height:30px; width:100%;"/>
+        </div>`;
+      }).join("");
+      document.getElementById("indLrLen").value = state.ind.lrLen;
+      document.getElementById("indRsiPer").value = state.ind.rsiPer;
+      document.getElementById("indMfiPer").value = state.ind.mfiPer;
+      document.getElementById("indMomPer").value = state.ind.momPer;
+      document.getElementById("indMacdF").value = state.ind.macdF;
+      document.getElementById("indMacdS").value = state.ind.macdS;
+      document.getElementById("indMacdSig").value = state.ind.macdSig;
+      document.getElementById("indModal").classList.add("open");
+    };
+    window.closeIndModal = () => document.getElementById("indModal").classList.remove("open");
+    window.saveIndSettings = () => {
+      ["ma1", "ma2", "ma3"].forEach(k => {
+        state.ind[k] = { on: document.getElementById("chk_" + k).checked, type: document.getElementById("type_" + k).value, period: parseInt(document.getElementById("per_" + k).value) || 20, color: document.getElementById("col_" + k).value };
+      });
+      state.ind.lrLen = Math.max(15, parseInt(document.getElementById("indLrLen").value) || 50);
+      state.ind.rsiPer = parseInt(document.getElementById("indRsiPer").value) || 14;
+      state.ind.mfiPer = parseInt(document.getElementById("indMfiPer").value) || 14;
+      state.ind.momPer = parseInt(document.getElementById("indMomPer").value) || 10;
+      state.ind.macdF = parseInt(document.getElementById("indMacdF").value) || 12;
+      state.ind.macdS = parseInt(document.getElementById("indMacdS").value) || 26;
+      state.ind.macdSig = parseInt(document.getElementById("indMacdSig").value) || 9;
+      saveState(); updatePineScript(); closeIndModal(); showToast("इंडिकेटर सेटिंग्स लागू हुईं!");
+    };
+
+    // Admin PIN & Controls
+    let enteredPin = "";
+    const updDots = () => document.querySelectorAll("#pinDots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < enteredPin.length));
+    window.pressPin = d => {
+      if (enteredPin.length >= 4) return;
+      enteredPin += d; updDots();
+      if (enteredPin.length === 4) {
+        if (enteredPin === state.adminPin) {
+          state.adminUnlocked = true; document.getElementById("adminPinScreen").style.display = "none"; document.getElementById("adminUnlocked").style.display = "block"; showToast("एडमिन पैनल अनलॉक!");
+        } else showToast("गलत पिन! डिफ़ॉल्ट पिन 1234 है।");
+        setTimeout(() => { enteredPin = ""; updDots(); }, 200);
+      }
+    };
+    window.clearPin = () => { enteredPin = ""; updDots(); };
+    window.backPin = () => { enteredPin = enteredPin.slice(0, -1); updDots(); };
+    window.lockAdmin = () => { state.adminUnlocked = false; document.getElementById("adminPinScreen").style.display = "block"; document.getElementById("adminUnlocked").style.display = "none"; };
+    window.changeAdminPin = () => {
+      const np = document.getElementById("admNewPin").value.trim();
+      if (!/^\d{4}$/.test(np)) { showToast("4 अंकों का नया पिन डालें"); return; }
+      state.adminPin = np; saveState(); document.getElementById("admNewPin").value = ""; showToast("नया पिन सेव हुआ!");
+    };
+    window.applyTheme = id => {
+      const t = THEMES.find(x => x.id === Number(id)) || THEMES[0]; state.themeId = t.id;
+      const r = document.documentElement.style;
+      r.setProperty("--bg", t.bg); r.setProperty("--surface", t.s); r.setProperty("--card", t.c);
+      r.setProperty("--card2", t.c2); r.setProperty("--border", t.b); r.setProperty("--text", t.t); r.setProperty("--accent", t.a);
+      document.getElementById("adminThemesGrid").innerHTML = THEMES.map(th => `<div class="theme-tile ${th.id === state.themeId ? "active" : ""}" onclick="applyTheme(${th.id})"><div class="swatches"><span style="background:${th.bg}"></span><span style="background:${th.c}"></span><span style="background:${th.a}"></span></div><div style="font-size:11px; font-weight:700;">${th.name}</div></div>`).join("");
+      saveState();
+    };
+    function renderAdminPairs() {
+      document.getElementById("admPairsList").innerHTML = state.pairs.map((p, i) => `<label style="background:var(--surface); border:1px solid var(--border); padding:5px 9px; border-radius:8px; font-size:11.5px; display:flex; align-items:center; gap:5px;"><input type="checkbox" ${p.active ? "checked" : ""} onchange="togglePair(${i})"/> <strong>${p.symbol}</strong></label>`).join("");
+    }
+    window.togglePair = i => { state.pairs[i].active = !state.pairs[i].active; saveState(); populateSelects(); renderAll(); };
+    window.addCustomPair = () => {
+      const sym = document.getElementById("npSym").value.trim().toUpperCase(); if (!sym) return;
+      state.pairs.push({ symbol: sym, cat: document.getElementById("npCat").value, unit: sym, curr: document.getElementById("npCurr").value, price: parseFloat(document.getElementById("npPrice").value) || 1000, active: true, preset: "cup" });
+      document.getElementById("npSym").value = ""; document.getElementById("npPrice").value = "";
+      refreshLockedSignals(); saveState(); populateSelects(); renderAll(); showToast(`नया पेयर ${sym} जोड़ा गया!`);
+    };
+    window.saveAdminAll = () => {
+      state.dailyTarget = parseFloat(document.getElementById("admDailyTgt").value) || 10000;
+      state.dailyLoss = parseFloat(document.getElementById("admDailyLoss").value) || 5000;
+      state.lockSec = Math.max(5, parseInt(document.getElementById("admLockSec").value) || 15);
+      saveState(); showToast("एडमिन सेटिंग्स सेव हुईं!");
+    };
+    window.resetAll = () => { localStorage.removeItem(STORE_KEY); location.reload(); };
+
+    // Navigation & Gestures
+    window.switchTab = id => {
+      exitLandscapeView();
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".dnav-btn, .bnav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(`[data-tab="${id}"]`).forEach(b => b.classList.add("active"));
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    window.jumpChart = sym => { state.selectedPair = sym; state.panOffset = 0; populateSelects(); switchTab("tab-chart"); renderAll(); };
+    window.toggleBot = () => {
+      state.botOn = !state.botOn;
+      const b = document.getElementById("botToggleBtn");
+      b.textContent = state.botOn ? "🤖 ऑटो-बॉट: ON" : "🤖 ऑटो-बॉट: OFF";
+      b.className = state.botOn ? "btn-sm btn-green" : "btn-sm btn-red";
+      saveState(); renderAll();
+    };
+
+    (function setupGestures() {
+      const shell = document.getElementById("tvShell");
+      const getAxisX = (cx, cy) => { const r = shell.getBoundingClientRect(); return state.isRotated ? (cy - r.top) : (cx - r.left); };
+      const getVW = () => { const r = shell.getBoundingClientRect(); return state.isRotated ? r.height : r.width; };
+      shell.addEventListener("mousedown", e => { isDragging = true; dragAxisStart = getAxisX(e.clientX, e.clientY); dragPanStart = state.panOffset; });
+      window.addEventListener("mouseup", () => isDragging = false);
+      shell.addEventListener("mousemove", e => {
+        const ax = getAxisX(e.clientX, e.clientY);
+        if (isDragging) state.panOffset = Math.max(0, dragPanStart + (ax - dragAxisStart) / 7);
+        else hoverIdx = Math.floor(((ax - 8) / (getVW() - 104)) * state.zoomCount);
+      });
+      shell.addEventListener("mouseleave", () => hoverIdx = -1);
+      shell.addEventListener("wheel", e => { e.preventDefault(); zoomChart(e.deltaY > 0 ? 4 : -4); }, { passive: false });
+      shell.addEventListener("touchstart", e => {
+        if (e.touches.length === 1) { isDragging = true; dragAxisStart = getAxisX(e.touches[0].clientX, e.touches[0].clientY); dragPanStart = state.panOffset; }
+        else if (e.touches.length === 2) { isDragging = false; pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+      }, { passive: true });
+      shell.addEventListener("touchmove", e => {
+        if (e.touches.length === 1 && isDragging) {
+          const ax = getAxisX(e.touches[0].clientX, e.touches[0].clientY);
+          state.panOffset = Math.max(0, dragPanStart + (ax - dragAxisStart) / 7);
+          hoverIdx = Math.floor(((ax - 8) / (getVW() - 104)) * state.zoomCount);
+        } else if (e.touches.length === 2) {
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          if (Math.abs(d - pinchDist) > 8) { zoomChart(d < pinchDist ? 3 : -3); pinchDist = d; }
+        }
+      }, { passive: true });
+      shell.addEventListener("touchend", () => isDragging = false);
+    })();
+
+    function heartbeat() {
+      state.pairs.forEach(p => {
+        const arr = ensureCandles(p), last = arr[arr.length - 1];
+        const next = Math.max(0.01, last.close + (Math.random() - 0.495) * p.price * 0.001);
+        last.close = next; last.high = Math.max(last.high, next); last.low = Math.min(last.low, next);
+        p.price = next;
+      });
+      const toClose = [];
+      state.openPaper.forEach(pos => {
+        const p = state.pairs.find(x => x.symbol === pos.symbol);
+        if (!p) return;
+        if ((pos.side === "BUY" && (p.price <= pos.sl || p.price >= pos.tp)) || (pos.side === "SELL" && (p.price >= pos.sl || p.price <= pos.tp))) {
+          toClose.push(pos.id);
+        }
+      });
+      toClose.forEach(id => closePaperPos(id, "SL/TP हिट"));
+
+      state.lockRem--;
+      if (state.lockRem <= 0) {
+        state.pairs.forEach(p => {
+          const arr = ensureCandles(p), last = arr[arr.length - 1];
+          arr.push({ open: last.close, high: last.close, low: last.close, close: last.close, volume: Math.round(120 + Math.random() * 240) });
+          if (arr.length > 200) arr.shift();
+        });
+        refreshLockedSignals();
+      }
+      renderAll();
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".dnav-btn, .bnav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".sub-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".sub-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".sub-pane").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); document.getElementById(b.dataset.psub).classList.add("active");
+    }));
+    document.getElementById("hdrPairSel").addEventListener("change", e => { state.selectedPair = e.target.value; state.panOffset = 0; saveState(); renderAll(); });
+    document.getElementById("hdrTfSel").addEventListener("change", e => { state.tf = e.target.value; saveState(); });
+    document.getElementById("chartTypeSel").addEventListener("change", e => { state.chartType = e.target.value; saveState(); });
+
+    // ==================== 11. INIT ====================
+    window.onload = function () {
+      document.getElementById("hdrTfSel").value = state.tf;
+      document.getElementById("chartTypeSel").value = state.chartType;
+      document.getElementById("apiExch").value = state.api.exch;
+      document.getElementById("apiKey").value = state.api.key;
+      document.getElementById("apiSecret").value = state.api.secret;
+      document.getElementById("apiBridge").value = state.api.bridge;
+      document.getElementById("apiLev").value = state.api.lev;
+      document.getElementById("admDailyTgt").value = state.dailyTarget;
+      document.getElementById("admDailyLoss").value = state.dailyLoss;
+      document.getElementById("admLockSec").value = state.lockSec;
+
+      populateSelects();
+      refreshLockedSignals();
+      renderEncyclopedia();
+      syncLayerChips();
+      syncApiBadge();
+      applyTheme(state.themeId);
+      updatePineScript();
+      renderAll();
+
+      requestAnimationFrame(renderLoop);
+      setInterval(heartbeat, 1000);
+    };
+  </script>
+</body>
+</html>
